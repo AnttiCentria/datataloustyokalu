@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Työkaluportaali</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: #f4f6f3;
+  color: #1a2e1e;
+  min-height: 100vh;
+  display: flex;
+}
+
+/* =============================================
+   SIVUPALKKI
+   ============================================= */
+#sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: #fff;
+  border-right: 1.5px solid #d4e4d0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  padding: 20px 16px 14px;
+  border-bottom: 1.5px solid #eaf0e8;
+}
+
+.sidebar-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1a2e1e;
+  letter-spacing: -0.01em;
+}
+
+.sidebar-sub {
+  font-size: 11px;
+  color: #8aab8f;
+  margin-top: 2px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 10px 0;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: background 0.12s, border-color 0.12s;
+  gap: 4px;
+}
+
+.nav-item:hover {
+  background: #f4f9f4;
+}
+
+.nav-item.active {
+  background: #edf6ee;
+  border-left-color: #4a7c59;
+}
+
+.nav-item-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1a2e1e;
+}
+
+.nav-item.active .nav-item-name {
+  color: #2d6b42;
+}
+
+/* Tilarivit sivupalkissa */
+.nav-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-stat {
+  font-size: 11px;
+  color: #8aab8f;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-stat-val {
+  font-weight: 600;
+  color: #3a6b48;
+}
+
+.nav-stat-empty {
+  font-size: 11px;
+  color: #c0cfc2;
+  font-style: italic;
+}
+
+/* Etusivunäkymä portaalin nappi */
+.nav-home {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: background 0.12s, border-color 0.12s;
+  margin-bottom: 4px;
+}
+
+.nav-home:hover { background: #f4f9f4; }
+.nav-home.active { background: #edf6ee; border-left-color: #4a7c59; }
+
+.nav-home-icon {
+  font-size: 14px;
+}
+
+.nav-home-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1a2e1e;
+}
+
+.nav-divider {
+  height: 1px;
+  background: #eaf0e8;
+  margin: 6px 16px;
+}
+
+/* =============================================
+   PÄÄSISÄLTÖ
+   ============================================= */
+#main {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Etusivu (korttiruudukko) */
+#homeView {
+  padding: 40px 32px;
+  display: block;
+}
+
+#homeView.hidden { display: none; }
+
+.home-header {
+  margin-bottom: 28px;
+}
+
+.home-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #1a2e1e;
+  letter-spacing: -0.02em;
+}
+
+.home-sub {
+  font-size: 13px;
+  color: #6b8f71;
+  margin-top: 5px;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  max-width: 860px;
+}
+
+.card {
+  background: #fff;
+  border: 1.5px solid #c8d6c0;
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+.card:hover {
+  border-color: #4a7c59;
+  box-shadow: 0 4px 16px rgba(74,124,89,0.12);
+  transform: translateY(-2px);
+}
+
+.card-icon {
+  width: 36px;
+  height: 36px;
+  background: #e8f5e9;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+
+.card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a2e1e;
+  margin-bottom: 5px;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: #6b8f71;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.card-status {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4a7c59;
+}
+
+.card-status.empty {
+  color: #b0c4b4;
+}
+
+.card-arrow {
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4a7c59;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* iframe-näkymä */
+#toolView {
+  display: none;
+  height: 100vh;
+}
+
+#toolView.visible {
+  display: block;
+}
+
+#toolFrame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+</style>
+</head>
+<body>
+
+<!-- SIVUPALKKI -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">Työkaluportaali</div>
+    <div class="sidebar-sub">Dataliiketoiminta</div>
+  </div>
+
+  <div class="sidebar-nav" id="sidebarNav">
+    <!-- Generoidaan JS:llä -->
+  </div>
+</nav>
+
+<!-- PÄÄSISÄLTÖ -->
+<div id="main">
+  <!-- Etusivu -->
+  <div id="homeView">
+    <div class="home-header">
+      <div class="home-title">Työkalut</div>
+      <div class="home-sub">Valitse työkalu alla olevista korteista.</div>
+    </div>
+    <div class="cards-grid" id="cardsGrid">
+      <!-- Generoidaan JS:llä -->
+    </div>
+  </div>
+
+  <!-- Työkalu-iframe -->
+  <div id="toolView">
+    <iframe id="toolFrame" src="" title="Työkalu"></iframe>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   MUOKKAA TÄTÄ — lisää, poista tai järjestä työkaluja.
+   Muuta järjestystä siirtämällä rivejä ylös tai alas.
+
+   Kentät:
+     id       — uniikki tunniste (ei välilyöntejä)
+     nimi     — näkyy kortissa ja sivupalkissa
+     kuvaus   — lyhyt kuvaus etusivun kortissa
+     tiedosto — HTML-tiedoston nimi samassa kansiossa
+     ikoni    — emoji tai teksti kortti-ikoniin
+     lsAvain  — localStorage-avain josta tila luetaan
+     nayta    — mitä tietoja sivupalkissa näytetään
+                avain: localStorage-objektin kenttä
+                label: lyhyt otsikko
+                yksikko: teksti arvon perään (valinnainen)
+                muoto: "raha" = €-muotoilu, muuten sellaisenaan
+   ============================================================ */
+const TYÖKALUT = [
+  {
+    id:       'kypsyys',
+    nimi:     'Kypsyysanalyysi',
+    kuvaus:   'Rehellinen kykyarviointi on kehittymisen lähtökohta.',
+    tiedosto: 'kypsyysanalyysi.html',
+    ikoni:    '📊',
+    lsAvain:  'portaali_kypsyys',
+    nayta: [
+      { avain: 'pisteet',   label: 'Kypsyys',   yksikko: '/5' },
+      { avain: 'taso',      label: 'Taso'                      },
+      { avain: 'vastattu',  label: 'Vastattu',  yksikko: ' kys.' },
+    ]
+  },
+  {
+    id:       'datatuote',
+    nimi:     'Datatuote',
+    kuvaus:   'Työkalu, joka saattaa datatuotteen palaset yhteen.',
+    tiedosto: 'datatuote.html',
+    ikoni:    '📦',
+    lsAvain:  'portaali_datatuote',
+    nayta: [
+      { avain: 'aktiivinenNimi', label: 'Tuote'              },
+      { avain: 'edistyminen',    label: 'Valmis', yksikko: '%' },
+      { avain: 'tuotteet',       label: 'Tuotteita', yksikko: ' kpl' },
+    ]
+  },
+  {
+    id:       'laskin',
+    nimi:     'Arvolaskin',
+    kuvaus:   'Kartoita datatuotteen tuomaa rahallista ja ajallista arvoa.',
+    tiedosto: 'datatuotelaskin.html',
+    ikoni:    '💶',
+    lsAvain:  'portaali_laskin',
+    nayta: [
+      { avain: 'hyoty',  label: 'Hyöty',  yksikko: ' €', muoto: 'raha' },
+      { avain: 'netto',  label: 'Netto',  yksikko: ' €', muoto: 'raha' },
+      { avain: 'erimat', label: 'Eriä',   yksikko: ' kpl' },
+    ]
+  },
+  {
+    id:       'partnerit',
+    nimi:     'Partnerin valinta',
+    kuvaus:   'Kartoita ja vertaile kumppaneita ja verkostoa.',
+    tiedosto: 'partnerinvalintatyokalu.html',
+    ikoni:    '🤝',
+    lsAvain:  'portaali_partnerit',
+    nayta: [
+      { avain: 'maara',      label: 'Partnereita', yksikko: ' kpl' },
+      { avain: 'parasNimi',  label: 'Paras'                         },
+    ]
+  },
+  {
+    id:       'datakartta',
+    nimi:     'Datakartta',
+    kuvaus:   'Visualisoi mitä dataa sinulla on ja minne se virtaa.',
+    tiedosto: 'datakartta.html',
+    ikoni:    '🗺️',
+    lsAvain:  'portaali_datakartta',
+    nayta: [
+      { avain: 'lahteet',       label: 'Lähteitä',      yksikko: ' kpl' },
+      { avain: 'vastaanottajat', label: 'Vastaanottajia', yksikko: ' kpl' },
+    ]
+  },
+];
+/* ============================================================
+   LOPPU — alla oleva koodi hoitaa kaiken automaattisesti.
+   Ei tarvitse koskea.
+   ============================================================ */
+
+let aktiivinen = null;
+
+function lsLue(avain) {
+  try {
+    const raw = localStorage.getItem(avain);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+
+function muotoileArvo(arvo, muoto) {
+  if (arvo === null || arvo === undefined) return null;
+  if (muoto === 'raha') {
+    const n = Number(arvo);
+    if (isNaN(n)) return String(arvo);
+    return (n >= 0 ? '+' : '') + n.toLocaleString('fi-FI');
+  }
+  return String(arvo);
+}
+
+function rakennaSivupalkki() {
+  const nav = document.getElementById('sidebarNav');
+
+  // Etusivu-nappi
+  const home = document.createElement('div');
+  home.className = 'nav-home' + (aktiivinen === null ? ' active' : '');
+  home.id = 'nav-home';
+  home.innerHTML = `<span class="nav-home-icon">🏠</span><span class="nav-home-label">Etusivu</span>`;
+  home.onclick = () => avaaEtusivu();
+  nav.appendChild(home);
+
+  const divider = document.createElement('div');
+  divider.className = 'nav-divider';
+  nav.appendChild(divider);
+
+  TYÖKALUT.forEach(t => {
+    const data = lsLue(t.lsAvain);
+    const item = document.createElement('div');
+    item.className = 'nav-item' + (aktiivinen === t.id ? ' active' : '');
+    item.id = 'nav-' + t.id;
+    item.onclick = () => avaaTypkalu(t.id);
+
+    let statsHtml = '';
+    if (data && t.nayta) {
+      const rivit = t.nayta
+        .map(n => {
+          const arvo = data[n.avain];
+          const txt = muotoileArvo(arvo, n.muoto);
+          if (txt === null || txt === 'null') return null;
+          return `<div class="nav-stat">
+            <span>${n.label}</span>
+            <span class="nav-stat-val">${txt}${n.yksikko || ''}</span>
+          </div>`;
+        })
+        .filter(Boolean);
+      if (rivit.length) {
+        statsHtml = `<div class="nav-stats">${rivit.join('')}</div>`;
+      } else {
+        statsHtml = `<span class="nav-stat-empty">Ei aloitettu</span>`;
+      }
+    } else {
+      statsHtml = `<span class="nav-stat-empty">Ei aloitettu</span>`;
+    }
+
+    item.innerHTML = `
+      <div class="nav-item-name">${t.ikoni} ${t.nimi}</div>
+      ${statsHtml}
+    `;
+    nav.appendChild(item);
+  });
+}
+
+function rakennEtusivu() {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  TYÖKALUT.forEach(t => {
+    const data = lsLue(t.lsAvain);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.onclick = () => avaaTypkalu(t.id);
+
+    let statusHtml = '';
+    if (data && t.nayta) {
+      const ensimmainen = t.nayta.find(n => {
+        const arvo = data[n.avain];
+        return arvo !== null && arvo !== undefined && String(arvo) !== 'null';
+      });
+      if (ensimmainen) {
+        const txt = muotoileArvo(data[ensimmainen.avain], ensimmainen.muoto);
+        statusHtml = `<div class="card-status">${ensimmainen.label}: ${txt}${ensimmainen.yksikko || ''}</div>`;
+      } else {
+        statusHtml = `<div class="card-status empty">Ei aloitettu</div>`;
+      }
+    } else {
+      statusHtml = `<div class="card-status empty">Ei aloitettu</div>`;
+    }
+
+    card.innerHTML = `
+      <div class="card-icon">${t.ikoni}</div>
+      <div class="card-name">${t.nimi}</div>
+      <div class="card-desc">${t.kuvaus}</div>
+      ${statusHtml}
+      <div class="card-arrow">Avaa →</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function avaaTypkalu(id) {
+  aktiivinen = id;
+  const t = TYÖKALUT.find(t => t.id === id);
+  if (!t) return;
+
+  document.getElementById('homeView').classList.add('hidden');
+  const toolView = document.getElementById('toolView');
+  toolView.classList.add('visible');
+  document.getElementById('toolFrame').src = t.tiedosto;
+
+  // Päivitä sivupalkki aktiiviseksi
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('nav-home')?.classList.remove('active');
+  document.getElementById('nav-' + id)?.classList.add('active');
+}
+
+function avaaEtusivu() {
+  aktiivinen = null;
+  document.getElementById('homeView').classList.remove('hidden');
+  document.getElementById('toolView').classList.remove('visible');
+  document.getElementById('toolFrame').src = '';
+
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('nav-home')?.classList.add('active');
+
+  // Päivitä kortit uusimmalla datalla
+  rakennEtusivu();
+}
+
+// Kuuntele localStorage-muutoksia (kun työkalu päivittää iframessa)
+window.addEventListener('storage', () => {
+  paivitaSivupalkki();
+});
+
+// Päivitä sivupalkin tilastot ilman uudelleenrakennusta
+function paivitaSivupalkki() {
+  TYÖKALUT.forEach(t => {
+    const item = document.getElementById('nav-' + t.id);
+    if (!item) return;
+    const data = lsLue(t.lsAvain);
+
+    let statsHtml = '';
+    if (data && t.nayta) {
+      const rivit = t.nayta
+        .map(n => {
+          const arvo = data[n.avain];
+          const txt = muotoileArvo(arvo, n.muoto);
+          if (txt === null || txt === 'null') return null;
+          return `<div class="nav-stat">
+            <span>${n.label}</span>
+            <span class="nav-stat-val">${txt}${n.yksikko || ''}</span>
+          </div>`;
+        })
+        .filter(Boolean);
+      if (rivit.length) {
+        statsHtml = `<div class="nav-stats">${rivit.join('')}</div>`;
+      } else {
+        statsHtml = `<span class="nav-stat-empty">Ei aloitettu</span>`;
+      }
+    } else {
+      statsHtml = `<span class="nav-stat-empty">Ei aloitettu</span>`;
+    }
+
+    // Korvaa vain tilastot, ei nimeä
+    const existing = item.querySelector('.nav-stats, .nav-stat-empty');
+    if (existing) existing.outerHTML = statsHtml;
+  });
+}
+
+// Käynnistys
+rakennaSivupalkki();
+rakennEtusivu();
+</script>
+</body>
+</html>

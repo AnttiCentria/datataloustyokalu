@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+ <title>Datakartta Ymmärrä yrityksesi data</title>
+ <style>
+ *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+ :root {
+ --green-deep: #1a3d28;
+ --green-mid: #2d6e40;
+ --green-main: #4a7c59;
+ --green-light: #a8c8b0;
+ --green-pale: #e8f5e9;
+ --green-bg: #f0f7f2;
+ --gold: #c4a020;
+ --gold-pale: #fdf8ee;
+ --gold-light: #fde8b0;
+ --blue: #2a5fa5;
+ --blue-pale: #e8f0fc;
+ --text: #1a2e1f;
+ --text-mid: #3a5040;
+ --text-muted: #7a9080;
+ --border: #c8d6c0;
+ --white: #ffffff;
+ --radius: 14px;
+ --shadow: 0 2px 20px rgba(26,61,40,0.09);
+ }
+
+ body {
+ font-family: 'DM Sans', -apple-system, sans-serif;
+ background: #f0f7f2;
+ background-image:
+ radial-gradient(ellipse at 0% 0%, rgba(74,124,89,0.12) 0%, transparent 60%),
+ radial-gradient(ellipse at 100% 100%, rgba(45,110,64,0.08) 0%, transparent 50%);
+ min-height: 100vh;
+ color: var(--text);
+ padding: 32px 16px 64px;
+ }
+
+ .container { max-width: 880px; margin: 0 auto; }
+
+ /* Header */
+ .header { margin-bottom: 36px; }
+ .header-eyebrow {
+ font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+ text-transform: uppercase; color: var(--green-main);
+ margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+ }
+ .header-eyebrow::before {
+ content: ''; width: 24px; height: 2px; background: var(--green-main); display: block;
+ }
+ .header-title {
+ font-family: 'DM Serif Display', Georgia, serif;
+ font-size: 38px; line-height: 1.15; color: var(--green-deep);
+ margin-bottom: 10px;
+ }
+ .header-title em { font-style: italic; color: var(--green-main); }
+ .header-desc { font-size: 15px; color: var(--text-muted); line-height: 1.7; max-width: 540px; }
+
+ /* Progress bar */
+ .progress-bar-wrap { margin-bottom: 28px; }
+ .progress-steps { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
+ .ps-item { display: flex; flex-direction: column; align-items: center; position: relative; }
+ .ps-item:not(:last-child)::after {
+   content: ''; position: absolute; top: 14px; left: 50%; right: -50%;
+   height: 2px; background: var(--border); transition: background 0.25s; z-index: 0;
+ }
+ .ps-item.done:not(:last-child)::after { background: var(--green-main); }
+ .ps-dot {
+   width: 28px; height: 28px; border-radius: 50%;
+   border: 2px solid var(--border); background: var(--white);
+   display: flex; align-items: center; justify-content: center;
+   font-size: 11px; font-weight: 800; color: var(--text-muted);
+   flex-shrink: 0; transition: all 0.25s; cursor: pointer;
+   position: relative; z-index: 1;
+ }
+ .ps-dot.done { background: var(--green-main); border-color: var(--green-main); color: var(--white); }
+ .ps-dot.current { background: var(--white); border-color: var(--green-main); color: var(--green-main); box-shadow: 0 0 0 4px rgba(74,124,89,0.15); }
+ .ps-label-inline { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); text-align: center; margin-top: 6px; }
+ .ps-label-inline.current { color: var(--green-main); }
+ .ps-label-inline.done { color: var(--green-mid); }
+
+ /* Industry badge */
+ .industry-detected {
+ display: none; align-items: center; gap: 10px;
+ background: var(--white); border: 1.5px solid var(--green-main);
+ border-radius: 10px; padding: 10px 16px; margin-bottom: 20px;
+ font-size: 13px; font-weight: 600; color: var(--green-deep);
+ animation: slideIn 0.3s ease;
+ }
+ .industry-detected.visible { display: flex; }
+ .industry-detected .ind-icon { font-size: 20px; }
+ .industry-detected .ind-label { color: var(--text-muted); font-size: 12px; font-weight: 500; }
+ @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+ /* Views */
+ .view { display: none; }
+ .view.active { display: block; animation: fadeUp 0.22s ease; }
+ @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+ /* Card */
+ .card {
+ background: var(--white); border-radius: var(--radius);
+ box-shadow: var(--shadow); padding: 28px 28px 24px;
+ margin-bottom: 16px; border: 1px solid rgba(200,214,192,0.5);
+ }
+ .card-header { margin-bottom: 20px; }
+ .card-label {
+ font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+ color: var(--white); background: var(--green-mid); border-radius: 5px;
+ padding: 3px 10px; display: inline-block; margin-bottom: 10px;
+ }
+ .card-title {
+ font-family: 'DM Serif Display', Georgia, serif;
+ font-size: 22px; color: var(--green-deep); margin-bottom: 4px;
+ display: flex; align-items: center; gap: 10px;
+ }
+ .card-desc { font-size: 14px; color: var(--text-muted); line-height: 1.65; }
+
+ /* Free-text input + tags (Step 1) */
+ .freetext-area {
+ width: 100%; min-height: 100px; border: 2px solid var(--border); border-radius: 12px;
+ padding: 14px 16px; font-size: 15px; font-family: inherit; color: var(--text);
+ background: var(--green-bg); outline: none; resize: vertical; line-height: 1.6;
+ transition: border-color 0.2s, box-shadow 0.2s;
+ }
+ .freetext-area:focus { border-color: var(--green-main); box-shadow: 0 0 0 3px rgba(74,124,89,0.12); background: var(--white); }
+ .freetext-area::placeholder { color: var(--text-muted); }
+
+ .tags-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 10px; }
+ .tag-pill {
+ background: var(--green-pale); border: 1.5px solid var(--green-main);
+ border-radius: 99px; padding: 5px 12px 5px 14px; font-size: 13px; font-weight: 600;
+ color: var(--green-deep); display: flex; align-items: center; gap: 6px;
+ animation: popIn 0.15s ease;
+ }
+ @keyframes popIn { from { opacity:0; transform:scale(0.85); } to { opacity:1; transform:scale(1); } }
+ .tag-remove {
+ background: none; border: none; cursor: pointer; color: var(--green-main);
+ font-size: 16px; line-height: 1; padding: 0; font-family: inherit;
+ display: flex; align-items: center; opacity: 0.7; transition: opacity 0.1s;
+ }
+ .tag-remove:hover { opacity: 1; }
+
+ .suggestions-label {
+ font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+ color: var(--text-muted); margin: 20px 0 12px; display: flex; align-items: center; gap: 8px;
+ }
+ .suggestions-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+ .sugg-section { margin-bottom: 16px; }
+ .sugg-head {
+ font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+ color: var(--white); background: var(--green-deep); border-radius: 5px;
+ padding: 2px 9px; display: inline-block; margin-bottom: 8px;
+ }
+ .sugg-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+ .sugg-chip {
+ background: var(--white); border: 1.5px solid var(--border); border-radius: 99px;
+ padding: 5px 13px; font-size: 13px; font-weight: 600; color: var(--text-mid);
+ cursor: pointer; transition: all 0.12s; font-family: inherit;
+ display: flex; align-items: center; gap: 6px;
+ }
+ .sugg-chip:hover { border-color: var(--green-main); color: var(--green-deep); background: var(--green-pale); }
+ .sugg-chip.used { opacity: 0.35; pointer-events: none; text-decoration: line-through; }
+
+ /* Source chips (Step 2) */
+ .sources-section { margin-bottom: 20px; }
+ .section-head {
+ font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+ color: var(--white); background: var(--green-deep); border-radius: 5px;
+ padding: 3px 10px; display: inline-block; margin-bottom: 12px;
+ }
+ .chips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+ .chip {
+ background: var(--green-bg); border: 2px solid var(--border); border-radius: 12px;
+ padding: 12px 14px; cursor: pointer; transition: all 0.15s;
+ display: flex; align-items: flex-start; gap: 10px; user-select: none;
+ }
+ .chip:hover { border-color: var(--green-main); background: var(--green-pale); }
+ .chip.on { border-color: var(--green-main); background: var(--green-pale); }
+ .chip-cb {
+ width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border);
+ background: var(--white); flex-shrink: 0; margin-top: 2px;
+ display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+ }
+ .chip.on .chip-cb { background: var(--green-main); border-color: var(--green-main); }
+ .chip.on .chip-cb::after { content: ''; color: white; font-size: 10px; font-weight: 800; }
+ .chip-ico { font-size: 20px; flex-shrink: 0; }
+ .chip-txt { flex: 1; min-width: 0; }
+ .chip-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 1px; }
+ .chip-hint { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+ /* Per-source receiver cards (Step 2) */
+ .src-recv-list { display: flex; flex-direction: column; gap: 12px; }
+ .src-recv-card {
+ background: var(--green-bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px;
+ }
+ .src-recv-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+ .src-recv-ico { font-size: 22px; flex-shrink: 0; }
+ .src-recv-name { font-size: 15px; font-weight: 800; color: var(--text); }
+ .src-recv-input {
+ width: 100%; border: 2px solid var(--border); border-radius: 9px;
+ padding: 9px 13px; font-size: 14px; font-family: inherit; color: var(--text);
+ background: var(--white); outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+ margin-bottom: 10px;
+ }
+ .src-recv-input:focus { border-color: var(--green-main); box-shadow: 0 0 0 3px rgba(74,124,89,0.1); }
+ .src-recv-input::placeholder { color: var(--text-muted); }
+ .src-recv-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; min-height: 4px; }
+ .src-recv-tag {
+ background: var(--green-pale); border: 1.5px solid var(--green-main);
+ border-radius: 99px; padding: 4px 10px 4px 12px; font-size: 12px; font-weight: 600;
+ color: var(--green-deep); display: flex; align-items: center; gap: 5px;
+ animation: popIn 0.15s ease;
+ }
+ .src-recv-tag.pays-tag { background: var(--gold-pale); border-color: var(--gold); color: #7a4f00; }
+ .src-recv-tag-remove {
+ background: none; border: none; cursor: pointer; color: inherit;
+ font-size: 15px; line-height: 1; padding: 0; opacity: 0.6; transition: opacity 0.1s;
+ }
+ .src-recv-tag-remove:hover { opacity: 1; }
+ .recv-sugg-label { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+
+ .recv-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+ .recv-pill {
+ background: var(--white); border: 1.5px solid var(--border); border-radius: 99px;
+ padding: 4px 12px; font-size: 12px; font-weight: 600; color: var(--text-mid);
+ cursor: pointer; transition: all 0.12s; font-family: inherit;
+ display: flex; align-items: center; gap: 5px;
+ }
+ .recv-pill:hover { border-color: var(--green-main); color: var(--green-deep); background: var(--green-pale); }
+ .recv-pill.pays-pill:hover { border-color: var(--gold); color: #7a4f00; background: var(--gold-pale); }
+ .recv-pill.used { opacity: 0.3; pointer-events: none; text-decoration: line-through; }
+ .badge-free { background: #d4edda; color: #1a5c2e; }
+ .badge-pays { background: var(--gold-light); color: #7a4f00; }
+ .badge-self { background: var(--blue-pale); color: var(--blue); }
+ .badge-req { background: #ebebeb; color: #444; }
+
+ /* Benefits (Step 4) */
+ .benefit-row {
+ display: flex; align-items: flex-start; gap: 14px;
+ padding: 14px 0; border-bottom: 1px solid var(--border);
+ }
+ .benefit-row:last-child { border-bottom: none; }
+ .benefit-ico { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+ .benefit-body { flex: 1; }
+ .benefit-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+ .benefit-hint { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.5; }
+ .benefit-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+ .benefit-check input { width: 16px; height: 16px; accent-color: var(--green-main); cursor: pointer; }
+ .benefit-check span { font-size: 13px; font-weight: 600; color: var(--green-main); }
+
+ /* Summary (Step 5) */
+ .insight-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+ .ins-box {
+ background: var(--green-bg); border: 1.5px solid var(--border); border-radius: 12px;
+ padding: 16px 14px; text-align: center;
+ }
+ .ins-box.hi { background: var(--green-pale); border-color: var(--green-main); }
+ .ins-box.warn { background: var(--gold-pale); border-color: var(--gold); }
+ .ins-ico { font-size: 26px; margin-bottom: 6px; }
+ .ins-val { font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; color: var(--green-deep); }
+ .ins-lbl { font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
+
+ /* Graph map */
+ .graph-wrap {
+ background: var(--green-bg); border: 1.5px solid var(--border); border-radius: 12px;
+ padding: 16px; overflow: hidden;
+ }
+ .graph-wrap svg { display: block; width: 100%; }
+
+ /* Receiver notes (summary) */
+ .recv-note-row { padding: 14px 0; border-bottom: 1px solid var(--border); }
+ .recv-note-row:last-child { border-bottom: none; }
+ .recv-note-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+ .recv-note-ico { font-size: 18px; }
+ .recv-note-name { font-size: 14px; font-weight: 700; color: var(--text); }
+ .recv-note-srcs { font-size: 11px; color: var(--text-muted); margin-left: auto; font-style: italic; }
+ .recv-note-input {
+ width: 100%; border: 1.5px solid var(--border); border-radius: 9px;
+ padding: 9px 13px; font-size: 13px; font-family: inherit; color: var(--text);
+ background: var(--green-bg); outline: none; resize: vertical; min-height: 60px;
+ transition: border-color 0.2s, box-shadow 0.2s; line-height: 1.6;
+ }
+ .recv-note-input:focus { border-color: var(--green-main); box-shadow: 0 0 0 3px rgba(74,124,89,0.1); background: var(--white); }
+ .recv-note-input::placeholder { color: var(--text-muted); }
+ .q-block {
+ background: var(--green-bg); border-left: 4px solid var(--border);
+ border-radius: 0 10px 10px 0; padding: 14px 16px; margin-bottom: 10px;
+ }
+ .q-block.g { border-left-color: var(--green-main); }
+ .q-block.b { border-left-color: var(--blue); }
+ .q-block.gold { border-left-color: var(--gold); }
+ .q-block-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+ .q-block-ico { font-size: 18px; }
+ .q-block-title { font-size: 14px; font-weight: 800; color: var(--text); }
+ .q-block-body { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+ .q-block-body strong { color: var(--text); }
+
+ /* Actions */
+ display: flex; gap: 12px; padding: 12px 0;
+ border-bottom: 1px solid var(--border); align-items: flex-start;
+ }
+ .action-ico { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+ .action-txt { font-size: 14px; color: var(--text-mid); line-height: 1.6; }
+
+ /* Buttons */
+ .btn-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+ .btn-primary {
+ background: var(--green-main); color: var(--white); border: none;
+ border-radius: 10px; padding: 12px 26px; font-size: 15px; font-weight: 700;
+ cursor: pointer; font-family: inherit; transition: background 0.15s;
+ display: flex; align-items: center; gap: 8px;
+ }
+ .btn-primary:hover { background: var(--green-mid); }
+ .btn-secondary {
+ background: var(--white); color: var(--green-main); border: 2px solid var(--green-main);
+ border-radius: 10px; padding: 12px 26px; font-size: 15px; font-weight: 700;
+ cursor: pointer; font-family: inherit; transition: all 0.15s;
+ }
+ .btn-secondary:hover { background: var(--green-pale); }
+
+ .footer { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 32px; opacity: 0.7; }
+
+ @media (max-width: 600px) {
+ .header-title { font-size: 28px; }
+ .insight-row { grid-template-columns: 1fr 1fr; }
+ .chips-grid { grid-template-columns: 1fr; }
+ .receivers-grid { grid-template-columns: 1fr; }
+ .q-options { flex-direction: column; }
+ .flow-layout { flex-direction: column; }
+ }
+ </style>
+</head>
+<body>
+<div class="container">
+
+ <div class="header">
+ <div class="header-eyebrow">Yrityksesi datatyökalu</div>
+ <h1 class="header-title">Mitä tietoa sinulla on <br>ja <em>kenen hyödyksi</em> se menee?</h1>
+ <p class="header-desc">Selvitä muutamassa minuutissa mitä dataa yrityksesi tuottaa, kuka sitä käyttää, ja hyödytkö siitä itse.</p>
+ </div>
+
+ <!-- Progress -->
+ <div class="progress-bar-wrap">
+   <div class="progress-steps" id="progressDots"></div>
+ </div>
+
+
+
+ <!-- STEP 1: Datalähteet tekstikenttä + ehdotukset -->
+ <div class="view active" id="step1">
+ <div class="card">
+ <div class="card-header">
+ <div class="card-label">Vaihe 1 / 4</div>
+ <div class="card-title">Mistä teillä on dataa?</div>
+ <div class="card-desc">Kirjoita omin sanoin tai valitse ehdotuksista alta. Lisää niin monta kuin haluat.</div>
+ </div>
+
+ <textarea class="freetext-area" id="freetextInput" placeholder="Kirjoita yksi asia per rivi:&#10;Traktorit&#10;Puimakoneet&#10;Säätiedot&#10;..." style="min-height:120px;"></textarea>
+ <button onclick="addFreeText()" style="margin-top:8px;background:var(--green-main);color:white;border:none;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">+ Lisää kaikki</button>
+
+ <div class="tags-wrap" id="tagsWrap"></div>
+
+ <div class="suggestions-label">Tai valitse ehdotuksista klikkaamalla</div>
+ <div id="suggestionsContainer"></div>
+ </div>
+ <div class="btn-row">
+ <button class="btn-primary" onclick="finishStep1()">Seuraava: Kuka näkee? →</button>
+ </div>
+ </div>
+
+ <!-- STEP 2: Vastaanottajat per lähde -->
+ <div class="view" id="step2">
+ <div class="card">
+ <div class="card-header">
+ <div class="card-label">Vaihe 2 / 3</div>
+ <div class="card-title">Kuka näkee tai käyttää näitä tietoja?</div>
+ <div class="card-desc">Kirjoita omin sanoin jokaiselle lähteelle tai valitse ehdotuksista.</div>
+ </div>
+ <div class="src-recv-list" id="srcRecvList"></div>
+ </div>
+ <div class="btn-row">
+ <button class="btn-secondary" onclick="goStep(1)">← Takaisin</button>
+ <button class="btn-primary" onclick="flushRecvInputs(); goStep(3)">Seuraava →</button>
+ </div>
+ </div>
+
+ <!-- STEP 3: Oma hyöty -->
+ <div class="view" id="step3">
+ <div class="card">
+   <div class="card-header">
+     <div class="card-label">Vaihe 3 / 3</div>
+     <div class="card-title">Hyödytkö itse omasta datastasi?</div>
+     <div class="card-desc">Rastita ne lähteet, joista saat käytännön apua tai taloudellista hyötyä.</div>
+   </div>
+   <div id="benefitsContainer"></div>
+ </div>
+ <div class="card">
+   <div class="card-header">
+     <div class="card-title">Maksaako joku vastaanottajista?</div>
+     <div class="card-desc">Merkitse ne tahot, jotka maksavat datastasi tai joiden kanssa pitäisi neuvotella korvauksesta.</div>
+   </div>
+   <div id="payersContainer"></div>
+ </div>
+ <div class="btn-row">
+ <button class="btn-secondary" onclick="goStep(2)">← Takaisin</button>
+ <button class="btn-primary" onclick="buildSummary(); goStep(4)">Katso karttasi →</button>
+ </div>
+ </div>
+
+ <!-- STEP 4: Yhteenveto -->
+ <div class="view" id="step4">
+ <div class="card">
+ <div class="card-header">
+ <div class="card-label">Yhteenveto</div>
+ <div class="card-title">Sinun datatilanteesi</div>
+ </div>
+ <div class="insight-row" id="insightRow"></div>
+ </div>
+
+ <div class="card">
+ <div class="card-header">
+ <div class="card-title">Datan virtauskaavio</div>
+ <div class="card-desc">Vasemmalla sinun datalähteet, oikealla vastaanottajat. Viivat kertovat mihin mikäkin tieto virtaa.</div>
+ </div>
+ <div class="graph-wrap"><div id="graphContainer"></div></div>
+ </div>
+
+ <div class="card">
+ <div class="card-title" style="margin-bottom:16px;">Neljä kysymystä</div>
+ <div id="qBlocks"></div>
+ </div>
+
+ <div class="card">
+ <div class="card-title" style="margin-bottom:6px;">Muistiinpanot vastaanottajittain</div>
+ <div class="card-desc" style="margin-bottom:16px;">Kirjoita tarkemmin mitä kukin taho tekee tiedollasi, onko sopimus olemassa, tai mitä pitäisi selvittää.</div>
+ <div id="recvNotesList"></div>
+ </div>
+
+ <div class="btn-row">
+ <button class="btn-secondary" onclick="goStep(1)">← Aloita alusta</button>
+ <button class="btn-primary" onclick="window.print()"> Tallenna / tulosta</button>
+ </div>
+ </div>
+
+ <div class="footer">Datakartta  ei tallenna tietojasi minnekään</div>
+</div>
+
+<script>
+// =====================================================
+// CONFIGURATION
+// =====================================================
+
+const SUGGESTIONS = [
+ { cat: 'Koneet & kalusto', items: [
+ { id: 'farm_machines', ico: '', label: 'Maatalouskoneet', scores: { agriculture: 4 } },
+ { id: 'vehicles', ico: '', label: 'Ajoneuvot ja kuljetuskalusto', scores: { logistics: 4 } },
+ { id: 'heavy_machines', ico: '', label: 'Teollisuuskoneet', scores: { industry: 4 } },
+ { id: 'sensors', ico: '', label: 'Anturit ja etäseuranta', scores: { industry: 3, energy: 2, agriculture: 1 } },
+ { id: 'gps', ico: '', label: 'GPS ja sijaintitieto', scores: { logistics: 3, agriculture: 2 } },
+ ]},
+ { cat: 'Pellot & luonto', items: [
+ { id: 'fields', ico: '', label: 'Peltolohkot ja maastot', scores: { agriculture: 4 } },
+ { id: 'crops', ico: '', label: 'Kasvustot ja sato', scores: { agriculture: 4 } },
+ { id: 'soil', ico: '', label: 'Maanäytteet', scores: { agriculture: 3 } },
+ { id: 'weather', ico: '', label: 'Säätiedot', scores: { agriculture: 3, logistics: 1 } },
+ { id: 'forest', ico: '', label: 'Metsä ja puusto', scores: { agriculture: 3 } },
+ ]},
+ { cat: 'Tuotanto & prosessit', items: [
+ { id: 'manufactures', ico: '', label: 'Tuotantomäärät ja -erät', scores: { industry: 4 } },
+ { id: 'quality', ico: '', label: 'Laadunvalvonta', scores: { industry: 3 } },
+ { id: 'maintenance', ico: '', label: 'Huolto- ja vikatiedot', scores: { industry: 3, logistics: 1 } },
+ { id: 'energy_use', ico: '', label: 'Energiankulutus', scores: { industry: 2, energy: 2 } },
+ { id: 'waste', ico: '', label: 'Hukka ja päästöt', scores: { industry: 2, energy: 2 } },
+ ]},
+ { cat: 'Logistiikka & kuljetus', items: [
+ { id: 'routes', ico: '', label: 'Reitit ja toimitukset', scores: { logistics: 4 } },
+ { id: 'loads', ico: '', label: 'Kuormat ja täyttöasteet', scores: { logistics: 3 } },
+ { id: 'warehouse', ico: '', label: 'Varastokirjanpito', scores: { logistics: 3 } },
+ { id: 'fuel', ico: '', label: 'Polttoaineenkulutus', scores: { logistics: 3 } },
+ ]},
+ { cat: 'Energia & verkko', items: [
+ { id: 'energy_prod', ico: '', label: 'Energiantuotanto tai -jakelu', scores: { energy: 5 } },
+ { id: 'grid', ico: '', label: 'Verkosto ja infrastruktuuri', scores: { energy: 3, industry: 1 } },
+ { id: 'consumption', ico: '', label: 'Asiakkaiden kulutusdata', scores: { energy: 3 } },
+ { id: 'emissions', ico: '', label: 'Päästömittaukset', scores: { energy: 2, industry: 2 } },
+ ]},
+ { cat: 'Asiakkaat & talous', items: [
+ { id: 'customers', ico: '', label: 'Asiakasrekisteri', scores: { services: 3, logistics: 1 } },
+ { id: 'orders', ico: '', label: 'Tilaukset ja sopimukset', scores: { services: 2, logistics: 2, industry: 1 } },
+ { id: 'invoicing', ico: '', label: 'Laskutus ja myyntidata', scores: { services: 2, industry: 1, agriculture: 1 } },
+ { id: 'projects', ico: '', label: 'Projektit ja toimeksiannot', scores: { services: 3 } },
+ { id: 'accounting', ico: '', label: 'Kirjanpito ja talousraportit', scores: { services: 2 } },
+ ]},
+ { cat: 'Viranomaiset & raportointi', items: [
+ { id: 'reg_support', ico: '', label: 'Tukihakemukset ja luvat', scores: { agriculture: 2, energy: 1 } },
+ { id: 'reg_env', ico: '', label: 'Ympäristöraportointi', scores: { industry: 2, energy: 2 } },
+ { id: 'reg_safety', ico: '', label: 'Turvallisuusraportointi', scores: { industry: 2, logistics: 1 } },
+ ]},
+];
+
+// Flat list for scoring
+const ALL_SUGGESTIONS_FLAT = SUGGESTIONS.flatMap(s => s.items);
+
+
+const RECV_SUGGESTIONS = [
+ { id: 'ohjelmisto', ico: '', name: 'Toiminnanohjausjärjestelmä', pays: false },
+ { id: 'laitetoimittaja', ico: '', name: 'Laite- tai konevalmistaja', pays: false },
+ { id: 'vakuutus', ico: '', name: 'Vakuutusyhtiö', pays: false },
+ { id: 'pankki', ico: '', name: 'Pankki tai rahoittaja', pays: false },
+ { id: 'asiakas', ico: '', name: 'Asiakkaat tai ostajat', pays: false },
+ { id: 'neuvonta', ico: '', name: 'Neuvonta tai konsultti', pays: false },
+ { id: 'datayritys', ico: '', name: 'Data-analytiikkayritys', pays: false },
+ { id: 'viranomainen', ico: '', name: 'Viranomainen tai EU', pays: false },
+ { id: 'tutkimus', ico: '', name: 'Tutkijat tai yliopisto', pays: false },
+ { id: 'kilpailija', ico: '', name: 'Kilpailija', pays: false },
+ { id: 'kumppani', ico: '', name: 'Yhteistyökumppani', pays: false },
+ { id: 'henkilo', ico: '', name: 'Itse / oma henkilöstö', pays: false },
+];
+
+// Benefit hints per source
+const BENEFIT_HINTS = {
+ traktori: 'Huoltomuistutukset, polttoainesäästöt', puimuri: 'Sadon optimointi, koneen ennakoiva huolto',
+ gps: 'Ajopäiväkirja veroihin, ajo-optimointi', saa: 'Kylvö- ja ruiskutusikkunat',
+ pelto: 'EU-tukihakemusten pohja, lohkovertailu', sato: 'Neuvottelu myyntihinnoista',
+ maanayte: 'Kohdistettu lannoitus säästää rahaa', lannoite: 'Ympäristötukiehdot täyttyvät',
+ ostodata: 'Kustannusseuranta, paremmat tarjoukset', myyntidata: 'Hintatrendien seuranta',
+ vakuutus: 'Vahinkoprosessi nopeutuu', elain: 'Tautien varhainen havaitseminen',
+ kayntidata: 'Ennakoiva huolto ei yllättäviä seisokkeja', huolto: 'Huoltokustannusten optimointi',
+ anturidata: 'Prosessin optimointi, energiansäästö', energiankulutus: 'Energiakustannusten leikkaus',
+ tuotantomaarat: 'Kapasiteetin optimointi', hylkydata: 'Hukan vähentäminen',
+ laatu: 'Reklamaatioiden väheneminen', raakaainekulutus: 'Hankintakustannusten optimointi',
+ kiinteistodata: 'Energiatehokkuuden parantaminen', tyoaika: 'Työvuorosuunnittelu',
+ turvallisuus: 'Tapaturmien ehkäisy', projektidata: 'Laskutuksen tarkkuus',
+ gps_ajo: 'Reittien optimointi säästää polttoainetta', ajotiedot: 'Kuljettajasuorituksen seuranta',
+ polttoaine: 'Suurin yksittäinen säästökohde', kuorma: 'Täyttöasteen nosto = vähemmän ajoja',
+ kalusto_huolto: 'Ennakoiva huolto, ei yllättäviä rikkoja', toimitusdata: 'Täsmällisyys parantuu',
+ reittidata: 'Reittioptimointidata oppii historiasta', vastaanotto: 'Laskutusperuste dokumentoitu',
+ rahtikirja: 'Sopimusseuranta automatisoituu', varastodata: 'Ylivarasto vähenee',
+ lastausajat: 'Terminaalin pullonkaulat näkyvät', tilausdata: 'Kysyntäennusteet paranevat',
+ reklamaatiot: 'Toistuvat ongelmat tunnistetaan', tuotantodata: 'Tuotanto-optimointi',
+ verkkodata: 'Häiriöiden ennakointi', hairiodata: 'Toimitusvarmuuden parantaminen',
+ laitedata: 'Ennakoiva kunnossapito', kulutusdata: 'Kysyntäjousto, hinnoittelu',
+ kuormitusennuste: 'Ostojen optimointi sähkömarkkinoilla', sopimusdata: 'Asiakaskannattavuus selkiytyy',
+ paastot: 'Päästöraportointi helpottuu', energiatase: 'Häviöiden tunnistaminen',
+ viranomaisraportti: 'Raportointi automatisoituu', verkkokartta: 'Investointien kohdistaminen',
+ asiakasrekisteri: 'Myyntiennuste paranee', projektihistoria: 'Työmäärän arviointi tarkentuu',
+ tarjousdata: 'Voittoprosentti nousee', asiakaspalaute: 'Palvelun kehittäminen',
+ tuntikirjaus: 'Laskutuksen täsmällisyys', henkilostodata: 'Resursoinnin optimointi',
+ osaaminen: 'Oikea ihminen oikeaan tehtävään', laskutus: 'Kassavirran ennustaminen',
+ verkkosivut: 'Markkinoinnin tehostaminen', markkinointi: 'Budjetin kohdistaminen',
+ talousraportti: 'Päätöksenteon pohja', sahkoposti: 'Asiakaskommunikaatio',
+ sopimukset: 'Sopimusten seuranta automatisoituu', laskutus_u: 'Maksuvalvonta helpottuu',
+};
+
+// =====================================================
+// STATE
+// =====================================================
+let userTags = []; // { id, label, ico, scores } both freetext and suggestions
+let usedSuggIds = new Set();
+let detectedIndustry = 'services';
+let selectedSources = new Set();
+// sourceId -> { custom: [{id,label,ico,pays}], sugg: Set of suggestion ids }
+let sourceReceivers = {};
+let benefitsMap = {};
+let payersMap = {}; // receiverId/label -> boolean
+let currentStep = 1;
+
+const STEP_LABELS = ['Datalähteet', 'Vastaanottajat', 'Oma hyöty', 'Kartta'];
+
+// =====================================================
+// PROGRESS
+// =====================================================
+function renderProgress() {
+ const dotsEl = document.getElementById('progressDots');
+ let html = '';
+ for (let i = 1; i <= 4; i++) {
+   const isDone = i < currentStep;
+   const isCurrent = i === currentStep;
+   const dotCls = isDone ? 'done' : isCurrent ? 'current' : '';
+   const itemCls = isDone ? 'done' : '';
+   const labelCls = isDone ? 'done' : isCurrent ? 'current' : '';
+   const content = isDone ? '✓' : i;
+   html += `<div class="ps-item ${itemCls}">
+     <div class="ps-dot ${dotCls}" onclick="if(${i}<=${currentStep})goStep(${i})">${content}</div>
+     <div class="ps-label-inline ${labelCls}">${STEP_LABELS[i-1]}</div>
+   </div>`;
+ }
+ dotsEl.innerHTML = html;
+}
+
+// =====================================================
+// STEP 1 QUESTIONS
+// =====================================================
+function renderSuggestions() {
+ const c = document.getElementById('suggestionsContainer');
+ let html = '';
+ SUGGESTIONS.forEach(sec => {
+ html += `<div class="sugg-section"><div class="sugg-head">${sec.cat}</div><div class="sugg-chips">`;
+ sec.items.forEach(item => {
+ const used = usedSuggIds.has(item.id);
+ html += `<button class="sugg-chip ${used?'used':''}" onclick="addSuggestion('${item.id}')" id="sugg_${item.id}">${item.ico} ${item.label}</button>`;
+ });
+ html += `</div></div>`;
+ });
+ c.innerHTML = html;
+}
+
+function addSuggestion(id) {
+ const item = ALL_SUGGESTIONS_FLAT.find(s => s.id === id);
+ if (!item || usedSuggIds.has(id)) return;
+ usedSuggIds.add(id);
+ userTags.push({ id, label: item.label, ico: item.ico, scores: item.scores });
+ renderTags();
+ const chip = document.getElementById('sugg_' + id);
+ if (chip) chip.classList.add('used');
+ // Update industry badge live
+}
+
+function addFreeText() {
+ const input = document.getElementById('freetextInput');
+ const lines = input.value.split('\n').map(l => l.trim()).filter(Boolean);
+ if (!lines.length) return;
+ lines.forEach(line => {
+ const id = 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+ userTags.push({ id, label: capitalize(line), ico: '', scores: {}, custom: true });
+ });
+ input.value = '';
+ renderTags();
+}
+
+function removeTag(id) {
+ userTags = userTags.filter(t => t.id !== id);
+ if (!id.startsWith('custom_')) {
+ usedSuggIds.delete(id);
+ const chip = document.getElementById('sugg_' + id);
+ if (chip) chip.classList.remove('used');
+ }
+ renderTags();
+}
+
+function renderTags() {
+ const wrap = document.getElementById('tagsWrap');
+ if (userTags.length === 0) { wrap.innerHTML = ''; return; }
+ wrap.innerHTML = userTags.map(t =>
+ `<div class="tag-pill">${t.ico} ${t.label}<button class="tag-remove" onclick="removeTag('${t.id}')">×</button></div>`
+ ).join('');
+}
+
+function detectIndustry() {
+ const scores = { agriculture: 0, industry: 0, logistics: 0, energy: 0, services: 0 };
+ userTags.forEach(t => {
+ if (!t.scores) return;
+ Object.entries(t.scores).forEach(([k, v]) => { scores[k] = (scores[k]||0) + v; });
+ });
+ let best = 'services', bestScore = -1;
+ Object.entries(scores).forEach(([k, v]) => { if (v > bestScore) { bestScore = v; best = k; } });
+ return best;
+}
+
+function finishStep1() {
+ // Flush any unsubmitted text in the textarea
+ const input = document.getElementById('freetextInput');
+ if (input && input.value.trim()) addFreeText();
+ detectedIndustry = detectIndustry();
+ goStep(2);
+}
+
+// =====================================================
+// STEP 2 PER-SOURCE RECEIVERS
+// =====================================================
+function renderSourceReceivers() {
+ const list = document.getElementById('srcRecvList');
+ if (!list) return;
+ if (userTags.length === 0) {
+   list.innerHTML = '<p style="color:#aaa;font-style:italic;font-size:14px;">Ei datalähteitä. Palaa takaisin ja lisää ensin lähteitä.</p>';
+   return;
+ }
+ userTags.forEach(t => {
+   if (!sourceReceivers[t.id]) sourceReceivers[t.id] = { custom: [], sugg: new Set() };
+ });
+ list.innerHTML = userTags.map((tag, ti) => renderRecvCard(tag, ti)).join('');
+ userTags.forEach((_, ti) => {
+   const input = document.getElementById('rinput_' + ti);
+   if (input) input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addRecvFromInput(ti); } };
+ });
+}
+
+function renderRecvCard(tag, ti) {
+ const sr = sourceReceivers[tag.id] || { custom: [], sugg: new Set() };
+ const tagPills = [
+ ...Array.from(sr.sugg).map(sid => {
+ const s = RECV_SUGGESTIONS.find(r => r.id === sid);
+ if (!s) return '';
+ return `<span class="src-recv-tag">${s.name} <button class="src-recv-tag-remove" onclick="removeRecvSugg(${ti},'${sid}')">×</button></span>`;
+ }),
+ ...(sr.custom||[]).map((c,ci) =>
+ `<span class="src-recv-tag"> ${c.label} <button class="src-recv-tag-remove" onclick="removeRecvCustom(${ti},${ci})">×</button></span>`
+ )
+ ].join('');
+
+ const pills = RECV_SUGGESTIONS.map(s =>
+ `<button class="recv-pill ${sr.sugg.has(s.id)?'used':''}"
+ onclick="addRecvSugg(${ti},'${s.id}')">${s.name}${s.pays ? '<span class="pays-dot"></span>' : ''}</button>`
+ ).join('');
+
+ return `<div class="src-recv-card" id="rcard_${ti}">
+ <div class="src-recv-header">
+ <div class="src-recv-ico">${tag.ico}</div>
+ <div class="src-recv-name">${tag.label}</div>
+ </div>
+ <input class="src-recv-input" id="rinput_${ti}"
+ placeholder="Kirjoita kuka näkee paina Enter lisätäksesi...">
+ <div class="src-recv-tags" id="rtags_${ti}">${tagPills}</div>
+ <div class="recv-sugg-label">Tai valitse ehdotuksista klikkaamalla:</div>
+ <div class="recv-pills" id="rpills_${ti}">${pills}</div>
+ </div>`;
+}
+
+function addRecvSugg(ti, suggId) {
+ const tag = userTags[ti]; if (!tag) return;
+ if (!sourceReceivers[tag.id]) sourceReceivers[tag.id] = { custom: [], sugg: new Set() };
+ sourceReceivers[tag.id].sugg.add(suggId);
+ refreshCard(ti);
+}
+
+function flushRecvInputs() {
+ userTags.forEach((tag, ti) => {
+ const input = document.getElementById('rinput_' + ti);
+ if (!input) return;
+ const val = input.value.trim();
+ if (!val) return;
+ if (!sourceReceivers[tag.id]) sourceReceivers[tag.id] = { custom: [], sugg: new Set() };
+ sourceReceivers[tag.id].custom.push({ id: 'c_' + Date.now(), label: capitalize(val) });
+ input.value = '';
+ });
+}
+function addRecvFromInput(ti) {
+ const input = document.getElementById('rinput_' + ti);
+ if (!input) return;
+ const val = input.value.trim(); if (!val) return;
+ const tag = userTags[ti]; if (!tag) return;
+ if (!sourceReceivers[tag.id]) sourceReceivers[tag.id] = { custom: [], sugg: new Set() };
+ sourceReceivers[tag.id].custom.push({ id: 'c_' + Date.now(), label: capitalize(val) });
+ input.value = '';
+ refreshCard(ti);
+}
+
+function removeRecvSugg(ti, suggId) {
+ const tag = userTags[ti]; if (!tag) return;
+ sourceReceivers[tag.id].sugg.delete(suggId);
+ refreshCard(ti);
+}
+
+function removeRecvCustom(ti, ci) {
+ const tag = userTags[ti]; if (!tag) return;
+ sourceReceivers[tag.id].custom.splice(ci, 1);
+ refreshCard(ti);
+}
+
+function refreshCard(ti) {
+ const tag = userTags[ti]; if (!tag) return;
+ const card = document.getElementById('rcard_' + ti);
+ if (card) card.outerHTML = renderRecvCard(tag, ti);
+ // Re-attach enter listener
+ attachEnterListener(ti);
+}
+
+function attachEnterListener(ti) {
+ const input = document.getElementById('rinput_' + ti);
+ if (input) input.onkeydown = function(e) {
+ if (e.key === 'Enter') { e.preventDefault(); addRecvFromInput(ti); }
+ };
+}
+
+function attachAllEnterListeners() {
+ userTags.forEach((_, ti) => attachEnterListener(ti));
+}
+
+// =====================================================
+// STEP 4 BENEFITS
+// =====================================================
+function renderBenefits() {
+ const c = document.getElementById('benefitsContainer');
+ if (userTags.length === 0) {
+ c.innerHTML = '<p style="color:#aaa;font-style:italic;font-size:14px;padding:12px 0;">Et lisännyt vielä datalähteitä. Palaa takaisin.</p>';
+ return;
+ }
+ let html = '';
+ userTags.forEach(tag => {
+ const checked = benefitsMap[tag.id] === true;
+ const hint = BENEFIT_HINTS[tag.id] || 'Voit analysoida tätä dataa oman toimintasi kehittämiseen.';
+ html += `<div class="benefit-row">
+ <div class="benefit-ico">${tag.ico}</div>
+ <div class="benefit-body">
+ <div class="benefit-name">${tag.label}</div>
+ <div class="benefit-hint">${hint}</div>
+ <label class="benefit-check">
+ <input type="checkbox" ${checked?'checked':''} onchange="toggleBenefit('${tag.id}',this)">
+ <span>Kyllä, hyödyn tästä itse</span>
+ </label>
+ </div>
+ </div>`;
+ });
+ c.innerHTML = html;
+}
+
+function toggleBenefit(id, cb) { benefitsMap[id] = cb.checked; }
+
+function renderPayers() {
+ const c = document.getElementById('payersContainer');
+ // Collect all unique receivers
+ const allRecv = [];
+ const seen = new Set();
+ userTags.forEach(tag => {
+   const sr = sourceReceivers[tag.id] || {};
+   (sr.sugg || new Set()).forEach(sid => {
+     if (seen.has(sid)) return; seen.add(sid);
+     const s = RECV_SUGGESTIONS.find(r => r.id === sid);
+     if (s) allRecv.push({ key: sid, label: s.name });
+   });
+   (sr.custom || []).forEach(cu => {
+     const norm = cu.label.trim().toLowerCase();
+     if (seen.has(norm)) return; seen.add(norm);
+     allRecv.push({ key: norm, label: cu.label });
+   });
+ });
+ if (allRecv.length === 0) {
+   c.innerHTML = '<p style="color:#aaa;font-style:italic;font-size:14px;padding:12px 0;">Et lisännyt vielä vastaanottajia. Palaa takaisin.</p>';
+   return;
+ }
+ c.innerHTML = allRecv.map(r => `
+   <div class="benefit-row">
+     <div class="benefit-body">
+       <label class="benefit-check">
+         <input type="checkbox" ${payersMap[r.key]?'checked':''} onchange="togglePayer('${r.key}',this)">
+         <span>${r.label}</span>
+       </label>
+     </div>
+   </div>`).join('');
+}
+
+function togglePayer(key, cb) { payersMap[key] = cb.checked; }
+
+// =====================================================
+// GRAPH RENDERER with hover highlighting
+// =====================================================
+function renderGraph(srcNodes, recvNodes, edges) {
+ const container = document.getElementById('graphContainer');
+ if (srcNodes.length === 0 && recvNodes.length === 0) {
+ container.innerHTML = '<p style="color:#aaa;font-style:italic;font-size:14px;padding:20px;text-align:center;">Lisää datalähteitä ja vastaanottajia nähdäksesi kaavion.</p>';
+ return;
+ }
+
+ const W = 700, PAD = 28;
+ const nodeH = 38, nodeW = 196, nodeR = 9;
+ const gap = 16;
+ const leftX = PAD, rightX = W - PAD - nodeW;
+
+ function colHeight(n) { return n * nodeH + Math.max(0, n - 1) * gap; }
+ function nodeY(i, n) {
+ const total = colHeight(n);
+ const start = PAD + 20 + (H - PAD*2 - 20 - total) / 2;
+ return start + i * (nodeH + gap);
+ }
+
+ const H = Math.max(colHeight(srcNodes.length), colHeight(recvNodes.length), 100) + PAD * 2 + 36;
+
+ const GREEN = '#4a7c59', GOLD = '#c4a020';
+ const PALE = '#e8f5e9', GOLDPALE = '#fdf8ee', WHITE = '#ffffff';
+ const DIM_EDGE = 'rgba(200,214,192,0.2)';
+ const DIM_NODE_FILL = '#f4f7f4';
+ const DIM_NODE_STROKE = '#d0dac8';
+
+ // Pre-compute edge positions
+ const edgeData = edges.map(e => {
+ const ri = recvNodes.findIndex(r => r.id === e.recvId);
+ if (e.si < 0 || ri < 0) return null;
+ const x1 = leftX + nodeW, y1 = nodeY(e.si, srcNodes.length) + nodeH / 2;
+ const x2 = rightX, y2 = nodeY(ri, recvNodes.length) + nodeH / 2;
+ const mx = (x1 + x2) / 2;
+ const pays = recvNodes[ri]?.pays;
+ return { si: e.si, ri, x1, y1, x2, y2, mx, pays };
+ }).filter(Boolean);
+
+ // Build SVG with inline JS for hover
+ let svg = `<svg id="graphSvg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"
+ style="font-family:'DM Sans',sans-serif;cursor:default;">
+ <defs>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/>
+ <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+ <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="rgba(74,124,89,0.25)"/>
+ </filter>
+ </defs>`;
+
+ // Column labels
+ svg += `<text x="${leftX + nodeW/2}" y="${PAD}" text-anchor="middle" font-size="9" font-weight="800" fill="${GREEN}" letter-spacing="1.5"> SINUN DATA</text>`;
+ svg += `<text x="${rightX + nodeW/2}" y="${PAD}" text-anchor="middle" font-size="9" font-weight="800" fill="${GREEN}" letter-spacing="1.5"> VASTAANOTTAJAT</text>`;
+
+ // Edges each gets id edge_si_ri
+ edgeData.forEach(e => {
+ const color = GREEN;
+ svg += `<path id="edge_${e.si}_${e.ri}"
+ d="M${e.x1},${e.y1} C${e.mx},${e.y1} ${e.mx},${e.y2} ${e.x2},${e.y2}"
+ fill="none" stroke="${color}" stroke-width="1.5" stroke-opacity="0.3" stroke-linecap="round"
+ style="transition:stroke-opacity 0.2s,stroke-width 0.2s"/>`;
+ });
+
+ // Source nodes each gets id snode_i
+ srcNodes.forEach((tag, i) => {
+ const y = nodeY(i, srcNodes.length);
+ const benefits = benefitsMap[tag.id] === true;
+ const fill = benefits ? PALE : WHITE;
+ const stroke = benefits ? GREEN : '#b0c4b8';
+ const strokeW = benefits ? '2' : '1.5';
+ const dot = benefits ? `<circle cx="${leftX + nodeW - 10}" cy="${y + nodeH/2}" r="4" fill="${GREEN}" opacity="0.7"/>` : '';
+ svg += `<g id="snode_${i}" class="gnode" style="cursor:pointer"
+ onmouseenter="hoverSrc(${i})" onmouseleave="hoverClear()">
+ <rect x="${leftX}" y="${y}" width="${nodeW}" height="${nodeH}" rx="${nodeR}"
+ id="srect_${i}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"
+ style="transition:all 0.18s;filter:none"/>
+ ${dot}
+ <text x="${leftX + 12}" y="${y + nodeH/2 + 1}" dominant-baseline="middle"
+ font-size="13" font-weight="${benefits ? '800' : '600'}" fill="${benefits ? '#1a3d28' : '#3a5040'}" pointer-events="none">
+ <tspan>${tag.ico}</tspan><tspan dx="6" id="stxt_${i}">${truncate(tag.label, 21)}</tspan>
+ </text>
+ </g>`;
+ });
+
+ // Receiver nodes each gets id rnode_i
+ recvNodes.forEach((recv, i) => {
+ const y = nodeY(i, recvNodes.length);
+ // Check if this receiver is marked as payer
+ const isPayer = payersMap[recv.id] || payersMap[recv.label.trim().toLowerCase()] || false;
+ const fill = PALE;
+ const stroke = isPayer ? GOLD : GREEN;
+ const strokeW = isPayer ? '2' : '1.5';
+ const dot = isPayer ? `<circle cx="${rightX + nodeW - 10}" cy="${y + nodeH/2}" r="4" fill="${GOLD}" opacity="0.85"/>` : '';
+ svg += `<g id="rnode_${i}" class="gnode" style="cursor:pointer"
+ onmouseenter="hoverRecv(${i})" onmouseleave="hoverClear()">
+ <rect x="${rightX}" y="${y}" width="${nodeW}" height="${nodeH}" rx="${nodeR}"
+ id="rrect_${i}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"
+ style="transition:all 0.18s"/>
+ ${dot}
+ <text x="${rightX + 12}" y="${y + nodeH/2 + 1}" dominant-baseline="middle"
+ font-size="12" font-weight="600" fill="#1a2e1f" pointer-events="none">
+ ${truncate(recv.label, 23)}
+ </text>
+ </g>`;
+ });
+
+ // Legend
+ const ly = H - 10;
+ svg += `<rect x="${PAD}" y="${ly-6}" width="12" height="12" rx="3" fill="${PALE}" stroke="${GREEN}" stroke-width="1.5"/>
+ <text x="${PAD+16}" y="${ly+1}" dominant-baseline="middle" font-size="9" fill="#7a9080">Hyödyt itse</text>
+ <rect x="${PAD+90}" y="${ly-6}" width="12" height="12" rx="3" fill="${WHITE}" stroke="#b0c4b8" stroke-width="1.5"/>
+ <text x="${PAD+106}" y="${ly+1}" dominant-baseline="middle" font-size="9" fill="#7a9080">Et hyödy</text>
+ <circle cx="${PAD+170}" cy="${ly}" r="5" fill="${GOLD}" opacity="0.85"/>
+ <text x="${PAD+180}" y="${ly+1}" dominant-baseline="middle" font-size="9" fill="#7a9080">Maksava taho</text>`;
+
+ svg += '</svg>';
+ container.innerHTML = svg;
+
+ // Store edge data for hover
+ container._edgeData = edgeData;
+ container._srcCount = srcNodes.length;
+ container._recvCount = recvNodes.length;
+ container._recvNodes = recvNodes;
+}
+
+function hoverSrc(si) {
+ const c = document.getElementById('graphContainer');
+ const edges = c._edgeData || [];
+ const activeRecv = new Set(edges.filter(e => e.si === si).map(e => e.ri));
+
+ // Dim all, highlight connected
+ for (let i = 0; i < c._srcCount; i++) {
+ const rect = document.getElementById('srect_' + i);
+ if (!rect) continue;
+ if (i === si) {
+ rect.style.filter = 'url(#shadow)';
+ rect.setAttribute('stroke-width', '2.5');
+ rect.setAttribute('transform', 'scale(1)');
+ } else {
+ rect.setAttribute('fill', '#f4f7f4');
+ rect.setAttribute('stroke', '#d0dac8');
+ }
+ }
+ for (let i = 0; i < c._recvCount; i++) {
+ const rect = document.getElementById('rrect_' + i);
+ if (!rect) continue;
+ if (activeRecv.has(i)) {
+ rect.style.filter = 'url(#shadow)';
+ rect.setAttribute('stroke-width', '2.5');
+ } else {
+ rect.setAttribute('fill', '#f4f7f4');
+ rect.setAttribute('stroke', '#d0dac8');
+ }
+ }
+ edges.forEach(e => {
+ const path = document.getElementById(`edge_${e.si}_${e.ri}`);
+ if (!path) return;
+ if (e.si === si) {
+ path.setAttribute('stroke-opacity', '1');
+ path.setAttribute('stroke-width', '2.5');
+ } else {
+ path.setAttribute('stroke-opacity', '0.06');
+ }
+ });
+}
+
+function hoverRecv(ri) {
+ const c = document.getElementById('graphContainer');
+ const edges = c._edgeData || [];
+ const activeSrc = new Set(edges.filter(e => e.ri === ri).map(e => e.si));
+
+ for (let i = 0; i < c._srcCount; i++) {
+ const rect = document.getElementById('srect_' + i);
+ if (!rect) continue;
+ if (activeSrc.has(i)) {
+ rect.style.filter = 'url(#shadow)';
+ rect.setAttribute('stroke-width', '2.5');
+ rect.setAttribute('stroke', '#4a7c59');
+ rect.setAttribute('fill', '#ffffff');
+ } else {
+ rect.setAttribute('fill', '#f4f7f4');
+ rect.setAttribute('stroke', '#d0dac8');
+ }
+ }
+ for (let i = 0; i < c._recvCount; i++) {
+ const rect = document.getElementById('rrect_' + i);
+ if (!rect) continue;
+ if (i === ri) {
+ rect.style.filter = 'url(#shadow)';
+ rect.setAttribute('stroke-width', '2.5');
+ } else {
+ rect.setAttribute('fill', '#f4f7f4');
+ rect.setAttribute('stroke', '#d0dac8');
+ }
+ }
+ edges.forEach(e => {
+ const path = document.getElementById(`edge_${e.si}_${e.ri}`);
+ if (!path) return;
+ if (e.ri === ri) {
+ path.setAttribute('stroke-opacity', '1');
+ path.setAttribute('stroke-width', '2.5');
+ } else {
+ path.setAttribute('stroke-opacity', '0.06');
+ }
+ });
+}
+
+function hoverClear() {
+ const c = document.getElementById('graphContainer');
+ const edges = c._edgeData || [];
+ for (let i = 0; i < c._srcCount; i++) {
+ const rect = document.getElementById('srect_' + i);
+ if (rect) { rect.style.filter=''; rect.setAttribute('stroke-width','1.5'); rect.setAttribute('stroke','#4a7c59'); rect.setAttribute('fill','#ffffff'); }
+ }
+ for (let i = 0; i < c._recvCount; i++) {
+ const rect = document.getElementById('rrect_' + i);
+ if (!rect) continue;
+ const recv = c._recvNodes ? c._recvNodes[i] : null;
+ const isPayer = recv && (payersMap[recv.id] || payersMap[recv.label?.trim().toLowerCase()]);
+ rect.style.filter = '';
+ rect.setAttribute('stroke-width', isPayer ? '2' : '1.5');
+ rect.setAttribute('fill', '#e8f5e9');
+ rect.setAttribute('stroke', isPayer ? '#c4a020' : '#4a7c59');
+ }
+ edges.forEach(e => {
+ const path = document.getElementById(`edge_${e.si}_${e.ri}`);
+ if (path) { path.setAttribute('stroke-opacity','0.3'); path.setAttribute('stroke-width','1.5'); }
+ });
+}
+
+function capitalize(str) {
+ return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function truncate(str, max) {
+ return str.length > max ? str.slice(0, max - 1) + '…' : str;
+}
+
+// =====================================================
+// STEP 5 SUMMARY
+// =====================================================
+function buildSummary() {
+ const srcCount = userTags.length;
+ const benefitCount = Object.values(benefitsMap).filter(Boolean).length;
+
+ // Collect all unique receivers across all sources
+ const allRecvIds = new Set();
+ const allRecvCustom = [];
+ const seenCustom = new Set();
+ userTags.forEach(tag => {
+ const sr = sourceReceivers[tag.id] || {};
+ (sr.sugg || new Set()).forEach(sid => { allRecvIds.add(sid); });
+ (sr.custom || []).forEach(c => {
+   const norm = c.label.trim().toLowerCase();
+   if (!seenCustom.has(norm)) { seenCustom.add(norm); allRecvCustom.push(c.label); }
+ });
+ });
+ const recCount = allRecvIds.size + allRecvCustom.length;
+
+ // Payers from user's manual selection in step 3
+ const payerNames = Object.entries(payersMap)
+   .filter(([,v]) => v)
+   .map(([key]) => {
+     const s = RECV_SUGGESTIONS.find(r => r.id === key);
+     return s ? s.name : key.charAt(0).toUpperCase() + key.slice(1);
+   });
+ const paysCountUniq = payerNames.length;
+ const paysNames = payerNames.join(', ');
+
+ document.getElementById('insightRow').innerHTML = `
+ <div class="ins-box hi"><div class="ins-val">${srcCount}</div><div class="ins-lbl">Datalähdettä yrityksessäsi</div></div>
+ <div class="ins-box"><div class="ins-val">${recCount}</div><div class="ins-lbl">Eri tahoa näkee tietosi</div></div>
+ <div class="ins-box ${benefitCount>0?'hi':''}"><div class="ins-val">${benefitCount}</div><div class="ins-lbl">Lähdettä, josta hyödyt itse</div></div>
+ <div class="ins-box ${paysCountUniq>0?'warn':''}"><div class="ins-val">${paysCountUniq}</div><div class="ins-lbl">Tahoa, joka voisi maksaa</div></div>`;
+
+ // Build edge list: { srcIdx, recvId, pays }
+ const edges = [];
+ const shownRecvIds = new Set();
+ userTags.forEach((tag, si) => {
+ const sr = sourceReceivers[tag.id] || {};
+ (sr.sugg || new Set()).forEach(sid => {
+ edges.push({ si, recvId: sid, custom: false });
+ shownRecvIds.add(sid);
+ });
+ (sr.custom || []).forEach(c => {
+ edges.push({ si, recvId: 'c_' + c.id, custom: true, label: c.label });
+ });
+ });
+
+ const recvNodes = [
+ ...Array.from(shownRecvIds).map(id => {
+ const s = RECV_SUGGESTIONS.find(r => r.id === id);
+ return { id, label: s ? s.ico + ' ' + s.name : id, pays: s?.pays || false, custom: false };
+ }),
+ ];
+ // Custom receivers: dedupe by normalized label, merge edges to same node
+ const customLabelMap = {}; // normalizedLabel -> { id, label }
+ userTags.forEach((tag, si) => {
+ (sourceReceivers[tag.id]?.custom || []).forEach(c => {
+ const norm = c.label.trim().toLowerCase();
+ if (!customLabelMap[norm]) {
+ const nodeId = 'cl_' + norm.replace(/\s+/g, '_').slice(0, 20);
+ customLabelMap[norm] = { id: nodeId, label: ' ' + c.label, pays: false, custom: true };
+ recvNodes.push(customLabelMap[norm]);
+ }
+ // Fix edge to point to the merged node id
+ const edgeIdx = edges.findIndex(e => e.si === si && e.recvId === 'c_' + c.id);
+ if (edgeIdx >= 0) edges[edgeIdx].recvId = customLabelMap[norm].id;
+ });
+ });
+ const recvNodesFinal = recvNodes;
+
+ renderGraph(userTags, recvNodesFinal, edges);
+
+ const srcNames = userTags.map(t=>t.label).join(', ') || '';
+ const recNames = [...Array.from(allRecvIds).map(id=>RECV_SUGGESTIONS.find(r=>r.id===id)?.name), ...allRecvCustom].filter(Boolean).join(', ') || '';
+ const benNames = Object.keys(benefitsMap).filter(k=>benefitsMap[k]).map(id=>userTags.find(t=>t.id===id)?.label).filter(Boolean).join(', ');
+
+ document.getElementById('qBlocks').innerHTML = `
+ <div class="q-block g"><div class="q-block-hd"><div class="q-block-title">Mitä dataa minulla on?</div></div><div class="q-block-body">${srcCount>0?`Yrityksessäsi kertyy <strong>${srcCount} tyyppistä tietoa</strong>: ${srcNames}.`:'<span style="color:#aaa;font-style:italic;">Ei lisättyjä lähteitä.</span>'}</div></div>
+ <div class="q-block b"><div class="q-block-hd"><div class="q-block-title">Kuka sen näkee?</div></div><div class="q-block-body">${recCount>0?`Tietojasi käyttää <strong>${recCount} tahoa</strong>: ${recNames}.`:'<span style="color:#aaa;font-style:italic;">Ei vastaanottajia lisätty.</span>'}</div></div>
+ <div class="q-block ${benefitCount>0?'g':''}"><div class="q-block-hd"><div class="q-block-title">Hyödynkö siitä itse?</div></div><div class="q-block-body">${benefitCount>0?`Hyödyt suoraan <strong>${benefitCount} lähteestä</strong>: ${benNames}.`:'Et merkinnyt yhtään omaksi hyödyksi. Harkitse, voisitko käyttää dataa enemmän omaan päätöksentekoon.'}</div></div>
+ <div class="q-block ${paysCountUniq>0?'gold':''}"><div class="q-block-hd"><div class="q-block-title">Maksaako joku tai pitäisikö?</div></div><div class="q-block-body">${paysCountUniq>0?`<strong>${paysNames}</strong> nämä tahot voivat maksaa datastasi. Selvitä ehdot ennen tietojen luovuttamista.`:'Kukaan ei tällä hetkellä maksa datastasi. Se voi olla mahdollisuus.'}</div></div>`;
+
+
+ renderRecvNotes(recvNodesFinal);
+}
+
+function renderRecvNotes(recvNodes) {
+ const list = document.getElementById('recvNotesList');
+ if (!recvNodes || recvNodes.length === 0) {
+ list.innerHTML = '<p style="color:#aaa;font-style:italic;font-size:14px;">Ei vastaanottajia lisätty.</p>';
+ return;
+ }
+ // Build map: recvId -> which sources point to it
+ const recvSrcMap = {};
+ recvNodes.forEach(r => { recvSrcMap[r.id] = []; });
+ userTags.forEach(tag => {
+ const sr = sourceReceivers[tag.id] || {};
+ (sr.sugg || new Set()).forEach(sid => {
+ if (recvSrcMap[sid]) recvSrcMap[sid].push(tag.label);
+ });
+ (sr.custom || []).forEach(c => {
+ const cid = 'c_' + c.id;
+ if (recvSrcMap[cid]) recvSrcMap[cid].push(tag.label);
+ });
+ });
+
+ list.innerHTML = recvNodes.map(recv => {
+ const srcs = recvSrcMap[recv.id] || [];
+ const srcTxt = srcs.length ? srcs.join(', ') : '';
+ const noteKey = 'recvnote_' + recv.id;
+ const existing = window._recvNotes?.[recv.id] || '';
+ return `<div class="recv-note-row">
+ <div class="recv-note-hd">
+ <span class="recv-note-ico">${recv.label.split(' ')[0]}</span>
+ <span class="recv-note-name">${recv.label.replace(/^\S+\s/, '')}</span>
+ ${srcTxt ? `<span class="recv-note-srcs">← ${srcTxt}</span>` : ''}
+ 
+ </div>
+ <textarea class="recv-note-input" id="${noteKey}"
+ placeholder="Mitä he tekevät tiedolla? Onko sopimus? Pitäisikö neuvotella?"
+ oninput="saveRecvNote('${recv.id}',this.value)">${existing}</textarea>
+ </div>`;
+ }).join('');
+}
+
+function saveRecvNote(id, val) {
+ if (!window._recvNotes) window._recvNotes = {};
+ window._recvNotes[id] = val;
+}
+
+// =====================================================
+// NAVIGATION
+// =====================================================
+function goStep(n) {
+ document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+ document.getElementById('step' + n).classList.add('active');
+ currentStep = n;
+ renderProgress();
+ if (n === 2) renderSourceReceivers();
+ if (n === 3) { renderBenefits(); renderPayers(); }
+ window.scrollTo({ top: 0, behavior: 'smooth' });
+ // Portaali-tallennus
+ const vastaanottoMaara = Object.values(sourceReceivers).reduce((sum, sr) => {
+   return sum + (sr.custom||[]).length + (sr.sugg ? sr.sugg.size : 0);
+ }, 0);
+ localStorage.setItem('portaali_datakartta', JSON.stringify({
+   lahteet: userTags.length,
+   vastaanottajat: vastaanottoMaara,
+   vaihe: n,
+   paivitetty: Date.now()
+ }));
+}
+
+// =====================================================
+// INIT
+// =====================================================
+renderSuggestions();
+renderProgress();
+</script>
+</body>
+</html>

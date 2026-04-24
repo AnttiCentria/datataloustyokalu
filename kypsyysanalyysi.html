@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dataliiketoiminnan Kypsyysanalyysi</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#4a7c59;--gd:#2d6e40;
+  --bg:linear-gradient(135deg,#e8f5e9 0%,#f1f8f2 60%,#e0ece3 100%);
+  --bdr:#c8d6c0;--tx:#1a2e1f;--sub:#444;--red:#c0392b;--blu:#2471a3;
+  --gold:#c8900a;--warn:#fff8e1;
+  --f:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:var(--f);min-height:100vh}
+
+/* HERO */
+.hero{background:#fff;border-bottom:1.5px solid var(--bdr);padding:26px 24px 16px;text-align:center}
+.badge{display:inline-block;background:#e8f5e9;border:1.5px solid var(--bdr);border-radius:20px;padding:3px 14px;12px;font-weight:700;color:var(--g);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.hero h1{font-size:clamp(22px,3vw,34px);font-weight:800;margin-bottom:5px}
+.hero h1 span{color:var(--g)}
+.hero p{color:var(--sub);15px;max-width:560px;margin:0 auto 14px;line-height:1.6}
+.hdr-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+.hdr-pill{12px;padding:3px 10px;border-radius:20px;border:1.5px solid var(--bdr);color:var(--sub);background:#f7faf5}
+
+/* STEP NAV */
+.stepnav{display:flex;justify-content:center;gap:0;margin-bottom:0}
+.step{display:flex;align-items:center;cursor:pointer;user-select:none}
+.step-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--bdr);background:#f7faf5;display:flex;align-items:center;justify-content:center;14px;font-weight:800;color:#aaa;transition:all .2s;position:relative;z-index:1}
+.step.active .step-dot{background:var(--g);border-color:var(--g);color:#fff;box-shadow:0 0 0 4px rgba(74,124,89,.15)}
+.step.done .step-dot{background:var(--gd);border-color:var(--gd);color:#fff}
+.step-label{12px;font-weight:700;color:#aaa;margin:0 10px;white-space:nowrap}
+.step.active .step-label{color:var(--g)}
+.step.done .step-label{color:var(--gd)}
+.step-line{display:none}
+
+/* OUTER */
+.outer{max-width:1100px;margin:0 auto;padding:18px 14px 60px}
+
+/* PAGE */
+.page{display:none}.page.active{display:block}
+
+/* PROGRESS */
+.progress-wrap{background:#fff;border:1.5px solid var(--bdr);border-radius:14px;padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;gap:16px;box-shadow:0 1px 8px rgba(74,124,89,.06)}
+.progress-info{flex:1}
+.prog-title{11px;font-weight:800;color:#aaa;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+.prog-bar-track{height:5px;background:var(--bdr);border-radius:3px;overflow:hidden}
+.prog-bar-fill{height:100%;background:linear-gradient(90deg,var(--g),var(--gd));border-radius:3px;transition:width .4s cubic-bezier(.34,1.56,.64,1)}
+.prog-stat{text-align:right;flex-shrink:0;white-space:nowrap}
+.prog-stat strong{display:inline;font-size:16px;font-weight:800;color:var(--g);line-height:1}
+.prog-stat span{font-size:14px;color:#555;text-transform:none;letter-spacing:0}
+.debug-btn{padding:5px 10px;border:1.5px dashed var(--bdr);border-radius:8px;background:transparent;font-family:var(--f);12px;color:#aaa;cursor:pointer;flex-shrink:0}
+.debug-btn:hover{color:var(--g);border-color:var(--g)}
+
+.val-banner{background:#fdecea;border:1.5px solid #f5c6c6;border-radius:10px;padding:10px 14px;margin-bottom:12px;13px;color:var(--red);display:none;line-height:1.5}
+
+/* STITLE */
+.stitle{11px;font-weight:800;color:var(--g);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.stitle::after{content:'';flex:1;height:1px;background:var(--bdr)}
+
+/* TAB NAV */
+.tab-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:0}
+.tab-btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px solid var(--bdr);border-radius:30px;cursor:pointer;font-family:var(--f);13px;font-weight:700;background:#fff;color:var(--sub);transition:all .15s;white-space:nowrap}
+.tab-btn:hover{border-color:var(--g);color:var(--g);background:#f0f7f2}
+.tab-btn.active{background:var(--g);border-color:var(--g);color:#fff}
+.tab-score{11px;padding:1px 6px;border-radius:20px;background:rgba(255,255,255,.25);font-weight:700}
+.tab-btn:not(.active) .tab-score{background:#f0f7f2;color:#aaa;border:1px solid var(--bdr)}
+
+/* TAB PANELS */
+.tab-panels{display:flex;flex-direction:column;gap:14px;margin-top:10px;margin-bottom:14px}
+.tab-panel{display:block;background:#fff;border:1.5px solid var(--bdr);border-radius:14px;overflow:hidden;box-shadow:0 1px 8px rgba(74,124,89,.06)}
+.tab-header{padding:14px 18px 12px;border-bottom:1.5px solid var(--bdr);background:#fafcfa;display:flex;align-items:flex-start;gap:12px}
+.tab-accent{width:4px;border-radius:2px;flex-shrink:0;align-self:stretch;min-height:40px}
+.tab-icon{22px;flex-shrink:0;margin-top:2px}
+.tab-info{flex:1}
+.tab-title{17px;font-weight:800;color:var(--tx)}
+.tab-sub{12px;color:#555;margin-top:2px}
+.tab-toggle{16px;color:#aaa;flex-shrink:0;margin-left:8px;transition:transform .2s}
+.tab-progress{13px;font-weight:700;padding:3px 10px;border-radius:20px;background:#eee;color:#555;flex-shrink:0;margin-left:auto}
+
+/* GROUP LABEL */
+.q-group{11px;font-weight:800;color:#aaa;letter-spacing:.12em;text-transform:uppercase;padding:10px 18px 4px;border-top:1px solid var(--bdr);margin-top:4px}
+.q-group:first-child{border-top:none;margin-top:0;padding-top:12px}
+
+/* QUESTION */
+.q-block{padding:16px 18px;border-top:1px solid var(--bdr)}
+.q-meta{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.q-code{11px;color:#aaa;background:#f0f7f2;border:1px solid var(--bdr);padding:2px 7px;border-radius:4px;font-weight:700;letter-spacing:.06em}
+.q-theme{11px;color:#bbb}
+.q-text{16px;font-weight:700;line-height:1.55;color:var(--tx);margin-bottom:8px;background:#f0f7f2;border-left:3px solid var(--g);border-radius:6px;padding:10px 14px}
+.q-context{13px;color:var(--sub);line-height:1.65;margin-bottom:10px;padding:8px 12px;background:#f7faf5;border-radius:8px;border-left:3px solid var(--bdr);font-style:italic}
+.q-tool{12px;margin-bottom:10px;padding:6px 10px;background:#eaf2fb;border-radius:7px;border-left:3px solid var(--blu);display:flex;align-items:flex-start;gap:6px;line-height:1.5;color:var(--sub)}
+.q-tool a{color:var(--blu);text-decoration:underline;text-decoration-style:dotted}
+.q-tool a:hover{color:var(--tx)}
+.ua-hint{12px;color:var(--red);margin-top:6px;display:none}
+.q-block.unanswered{background:#fff9f8}
+.q-block.unanswered .q-text::before{content:' ';color:var(--red)}
+.q-block.unanswered .ua-hint{display:block}
+
+/* OPTIONS */
+.opts-list{display:flex;flex-direction:column;gap:5px}
+.opt-wrap{border:1.5px solid var(--bdr);border-radius:8px;overflow:hidden;cursor:pointer;transition:border-color .15s;background:#fff}
+.opt-wrap:hover{border-color:#aaa}
+.opt-wrap.sel{border-color:var(--g);background:#f0f7f2}
+.opt-top{display:flex;align-items:flex-start;gap:9px;padding:9px 12px}
+.opt-top input[type=radio]{margin-top:3px;flex-shrink:0;accent-color:var(--g);cursor:pointer}
+.opt-main{flex:1}
+.opt-label-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.opt-label-text{14px;font-weight:600}
+.opt-level{display:inline-flex;align-items:center;11px;text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;border-radius:3px;font-weight:700}
+.lv1{background:#fdecea;color:#9b2310}
+.lv2{background:#fff3d9;color:#92500a}
+.lv3{background:#fefce8;color:#7a5c00}
+.lv4{background:#e8f5e9;color:#185c35}
+.lv5{background:#e0f4f0;color:#0d5446}
+.opt-desc{13px;color:#555;line-height:1.55;padding:0 12px 9px 34px}
+.opt-wrap.sel .opt-desc{color:var(--sub)}
+
+/* LIKERT */
+.lk-options-col{display:flex;flex-direction:column;gap:5px}
+.lk-row{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;border:1.5px solid var(--bdr);border-radius:8px;cursor:pointer;transition:all .15s;background:#fff}
+.lk-row:hover{background:#f7faf5;border-color:#aaa}
+.lk-row.sel{border-color:var(--g);background:#f0f7f2}
+.lk-row input[type=radio]{margin-top:3px;flex-shrink:0;accent-color:var(--g);cursor:pointer}
+.lk-row-content{flex:1}
+.lk-row-top{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.lk-num{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;12px;font-weight:800;flex-shrink:0}
+.lk-label-text{14px;font-weight:600}
+.lk-row-desc{13px;color:#555;line-height:1.55;padding-left:27px}
+.lk-row.sel .lk-row-desc{color:var(--sub)}
+
+/* MULTI */
+.multi-opts{display:flex;flex-direction:column;gap:5px}
+.ms-wrap{border:1.5px solid var(--bdr);border-radius:8px;overflow:hidden;cursor:pointer;transition:border-color .15s;background:#fff}
+.ms-wrap:hover{border-color:#aaa}
+.ms-wrap.sel{border-color:var(--g);background:#f0f7f2}
+.ms-top{display:flex;align-items:flex-start;gap:9px;padding:9px 12px}
+.ms-top input[type=checkbox]{margin-top:3px;flex-shrink:0;accent-color:var(--g);cursor:pointer}
+.ms-content{flex:1}
+.ms-label{14px;font-weight:600;line-height:1.4}
+.ms-hint{12px;color:#555;line-height:1.5;margin-top:2px}
+.ms-count-info{12px;color:#aaa;font-style:italic;padding:4px 0 2px}
+
+/* NAV BUTTONS */
+.nav-row{display:flex;justify-content:space-between;margin-top:16px;gap:8px;align-items:center}
+.nav-btn{padding:10px 24px;border-radius:10px;border:none;font-family:var(--f);16px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-next{background:var(--g);color:#fff}
+.btn-next:hover{background:var(--gd)}
+.btn-back{background:#fff;color:var(--g);border:1.5px solid var(--bdr)}
+.btn-back:hover{border-color:var(--g);background:#f0f7f2}
+.btn-note{12px;color:#aaa;font-style:italic}
+
+/* ─── PAGE 2 ─── */
+
+/* MATURITY HERO */
+.maturity-hero{background:#1a2e1f;color:#fff;border-radius:14px;padding:24px 28px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;position:relative;overflow:hidden}
+.maturity-hero::before{content:'';position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;border:50px solid rgba(74,124,89,.15)}
+.mh-stat .val{2.99rem;font-weight:800;color:#ffffff;display:block;line-height:1}
+.mh-stat .lbl{11px;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.7);margin-top:4px;display:block}
+.mh-stat .sub{13px;color:#fff;margin-top:5px;line-height:1.5}
+.level-tag{display:inline-block;padding:4px 12px;border-radius:20px;12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:8px}
+
+/* THEMES GRID */
+.themes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:16px}
+.theme-card{background:#fff;border:1.5px solid var(--bdr);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;border-left:4px solid;box-shadow:0 1px 6px rgba(74,124,89,.05)}
+.theme-card-inner{flex:1}
+.tc-name{14px;font-weight:800;margin-bottom:6px}
+.tc-bar-track{height:5px;background:var(--bdr);border-radius:3px;overflow:hidden;margin-bottom:4px}
+.tc-bar-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.tc-meta{display:flex;justify-content:space-between;12px;color:#555}
+.tc-icon{22px;flex-shrink:0}
+
+/* RADAR / BARS */
+.analysis-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:700px){.analysis-row{grid-template-columns:1fr}}
+.analysis-card{background:#fff;border:1.5px solid var(--bdr);border-radius:14px;padding:18px;box-shadow:0 1px 8px rgba(74,124,89,.06)}
+.ac-title{13px;font-weight:800;color:var(--tx);margin-bottom:2px}
+.ac-sub{11px;color:#555;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.radar-wrap{height:280px;position:relative}
+
+/* INSIGHTS PRIORITY CARDS */
+.insights-section{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.summary-card{background:#1a2e1f;color:#fff;border-radius:14px;padding:20px 24px;margin-bottom:2px}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:10px}
+.sc-stat .kv{2.07rem;font-weight:800;color:#ffffff;display:block;line-height:1;margin-bottom:4px}
+.sc-stat .kl{11px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.7)}
+.sc-desc{13px;color:#fff;line-height:1.65}
+.prio-card{background:#fff;border:1.5px solid var(--bdr);border-radius:12px;padding:16px 20px;box-shadow:0 1px 6px rgba(74,124,89,.05)}
+.prio-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.prio-label{11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#555;margin-bottom:4px}
+.prio-title{17px;font-weight:800}
+.prio-meta{12px;color:#555;margin-top:2px}
+.prio-score{text-align:right;flex-shrink:0}
+.prio-score-val{1.84rem;font-weight:800;line-height:1}
+.prio-score-bar{width:60px;height:5px;background:var(--bdr);border-radius:3px;overflow:hidden;margin-top:5px;margin-left:auto}
+.prio-score-fill{height:100%;border-radius:3px}
+.prio-why{13px;color:var(--sub);line-height:1.65;margin-bottom:10px}
+.prio-actions{display:flex;flex-wrap:wrap;gap:5px}
+.prio-action{12px;background:#f0f7f2;border:1px solid var(--bdr);border-radius:5px;padding:3px 9px;color:var(--g);font-weight:600}
+.strength-card{background:#e8f5e9;border:1.5px solid var(--bdr);border-radius:12px;padding:14px 18px;box-shadow:0 1px 6px rgba(74,124,89,.05)}
+.sc-title{11px;font-weight:800;color:#1a2e1f;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.sc-body{14px;color:var(--tx);line-height:1.65}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Kypsyysanalyysi</h1>
+  <p>Kykyarviointi on kehittymisen lähtökohta.</p>
+  <div class="stepnav">
+    <div class="step active" onclick="tryNav(1)">
+      <div class="step-dot" id="snum-1">1</div>
+      <div class="step-label">Kypsyysarviointi</div>
+    </div>
+    <div class="step-line" id="sline-1"></div>
+    <div class="step active" onclick="tryNav(2)">
+      <div class="step-dot" id="snum-2">2</div>
+      <div class="step-label">Analyysi & suositukset</div>
+    </div>
+  </div>
+</div>
+
+<div class="outer">
+
+<!-- PAGE 1 -->
+<div class="page active" id="panel-1">
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <div class="prog-title">Edistyminen</div>
+      <div class="prog-bar-track"><div class="prog-bar-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="prog-stat">
+      <strong id="prog-n">0</strong>
+      <span id="prog-denom">/ 0 vastattu</span>
+    </div>
+    <button class="debug-btn" onclick="randomFill()"> täytä</button>
+  </div>
+  <div class="val-banner" id="val-banner">️ Vastaa kaikkiin kysymyksiin ennen jatkamista. Vastaamattomat kohdat on korostettu.</div>
+
+  <div class="stitle">Arviointi</div>
+  <div class="tab-nav" id="tab-nav"></div>
+  <div class="tab-panels" id="tab-panels"></div>
+
+  <div class="nav-row">
+    <span class="btn-note" id="prog-note"></span>
+    <button class="nav-btn btn-next" onclick="tryGoTo2()">Analysoi kypsyystaso →</button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="panel-2">
+  <div id="maturity-hero-wrap"></div>
+  <div class="stitle">Teemakohtaiset pisteet</div>
+  <div class="themes-grid" id="themes-grid"></div>
+  <div class="analysis-row">
+    <div class="analysis-card">
+      <div class="ac-title"> Kypsyysprofiili</div>
+      <div class="ac-sub"></div>
+      <div class="radar-wrap"><canvas id="radar-canvas"></canvas></div>
+    </div>
+    <div class="analysis-card">
+      <div class="ac-title"> Pistemäärät teemoittain</div>
+      <div class="ac-sub"></div>
+      <div id="bar-chart" style="padding:4px 0"></div>
+    </div>
+  </div>
+  <div class="stitle">Kehityssuositukset</div>
+  <div class="insights-section" id="insights-section"></div>
+  <div class="nav-row">
+    <button class="nav-btn btn-back" onclick="goTo(1)">← Muokkaa vastauksia</button>
+    <button class="nav-btn btn-next" onclick="window.print()">Tallenna PDF ↓</button>
+  </div>
+</div>
+
+</div><!-- /outer -->
+
+<script>
+// ─────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────
+const DIMS = [
+  {id:'strategy', icon:'️', title:'1. Strategia & johtajuus', subtitle:'Johdon sitoutuminen, datapohjainen johtaminen, suunnittelu', color:'#2471a3',
+    desc:'Johdon sitoutuminen on kaikista osa-alueista kriittisin.',
+    questions:[
+      {id:'l2', type:'likert',
+        text:'1.1 Data vaikuttaa keskeisesti organisaatiomme päätöksentekoon.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Päätökset tehdään ilman dataa.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Tietoa käytetään tukena, mutta se ei ohjaa päätöksentekoa.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Systemaattinen seuranta on käytössä, mutta ennustava näkökulma puuttuu.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Nopea reagointi on mahdollista ajantasaisen datan avulla.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Proaktiivinen johtaminen perustuu kokonaisvaltaiseen datapohjaan.'},
+        ]
+      },
+      {id:'l3', type:'likert',
+        text:'1.2 Datakehityksellä on selkeä suunnitelma.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Ei kehityspyrkimystä.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Tietoisuus on ensimmäinen askel.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Liikettä on, mutta suunnitelma ei vielä ohjaa toimintaa.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Selkeä suunnitelma, vastuut ja budjetti.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Jatkuva parantaminen on sisäänrakennettu toimintamalliin.'},
+        ]
+      },
+      {id:'l1', type:'likert',
+        text:'1.3 Johto osallistuu aktiivisesti organisaation datatoimintaan.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Datan hyödyntäminen jää operatiiviselle tasolle ilman johdon ohjausta.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Puhe ja teot eivät kohtaa budjeteissa tai päätöksissä.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Kiinnostus on herännyt, mutta dataohjautuvuus ei vielä ohjaa toimintaa.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Datan ohjaamana toimiminen on normi johtamisessa.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Datan kehittäminen on johdon agendalla ja resurssoitu sen mukaisesti.'},
+        ]
+      },
+    ]
+  },
+  {id:'dataquality', icon:'️', title:'2. Data & laatu', subtitle:'Keräys, tallennus, laatu, hallinta, omistajuus, tietoturva', color:'#c8900a',
+    desc:'Datan laatu on kaiken muun edellytys. Huonolaatuinen data pilaa hyvätkin investoinnit.',
+    questions:[
+      {id:'d4', type:'likert',
+        text:'2.1 Datamme on täydellistä, tarkkaa ja ajantasaista.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Merkittäviä laatu-ongelmia: puuttuvia arvoja, duplikaatteja, vanhentuneita tietoja.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Laatu vaihtelee suuresti eri datalähteiden välillä.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Laatu pääosin riittävää, mutta poikkeamia esiintyy.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Laatu hyvä pääosalla datatyypeistä.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Kattava laadunhallinta: automaattinen validointi, poikkeamahälytykset.'},
+        ]
+      },
+      {id:'q_dqr', type:'likert',
+        text:'2.2 Datanomistajuus on organisaatiossamme selkeästi järjestetty.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Datan laatu on kaikkien ja ei kenenkään vastuulla.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Tieto on henkilöiden varassa, ei organisaation rakenteissa.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Vastuut vaihtelevat yksiköiden välillä.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Rakenne on olemassa, mittaristo täydentyy.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Jokainen datakokonaisuus on nimetyn omistajan vastuulla.'},
+        ]
+      },
+
+      {id:'d1', type:'likert',
+        text:'2.3 Datan keräys on organisaatiossamme systemaattista ja pitkälti automatisoitua.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Datan alkuperää ei ole kartoitettu.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Keräys on pääosin manuaalista: hidas, kallis ja virhealtis.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Sekakäyttö: osa manuaalista, osa automatisoitua.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Keräys on pitkälti automatisoitu prosesseista.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Korkein jalostusaste: data syntyy myös mallien ja järjestelmien tuotoksena.'},
+        ]
+      },
+      {id:'dstd', type:'likert',
+        text:'2.4 Käytämme datastandardeja johdonmukaisesti läpi organisaation.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Jokainen integraatio rakennetaan erikseen. Skaalautuu huonosti.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Pistemainen käyttö, ei systemaattista lähestymistapaa.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Hyvä suunta, mutta aukkoja on.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Käytännöt ovat yhtenäistymässä, dokumentaatio seuraa perässä.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Organisaatio puhuu ekosysteeminsä yhteistä kieltä.'},
+        ]
+      },
+    ]
+  },
+  {id:'analytics', icon:'', title:'3. Analytiikka & hyödyntäminen', subtitle:'Analyysityypit, raportointi, vaikuttavuus, strateginen käyttö', color:'#4a7c59',
+    desc:'Mittaa analytiikkakypsyyden perustilastoista ennustavaan analytiikkaan sekä sen, miten dataa hyödynnetään päätöksenteossa.',
+    questions:[
+      {id:'d2', type:'likert',
+        text:'3.1 Meillä on yksi selkeä totuuden lähde datalle.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Arkkitehtuuria ei ole kartoitettu.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Tietoa on hajallaan Exceleissä, sähköposteissa ja ihmisten muistissa.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Tietoa on hajallaan erillisissä sovelluksissa, joilla on omat datamallinsa.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Osittain keskitetty, siirtymävaihe käynnissä.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Kaikki tieto on keskitetyssä varastossa. Moderni arkkitehtuuri.'},
+        ]
+      },
+      {id:'a1', type:'likert',
+        text:'3.2 Kokoamme dataa tehokkaasti strategisen kokonaiskuvan muodostamiseksi.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Ei strategista kokonaiskuvaa datasta.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Tieto ihmisten muistin varassa.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Raportointi toimii, mutta vie paljon aikaa.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Merkittävä edistysaskel: raportointi osin automatisoitu.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Reaaliaikainen kokonaiskuva automaattisesti.'},
+        ]
+      },
+      {id:'a3', type:'multi',
+        text:'3.3 Mitä analytiikkatyyppejä käytetään? (valitse kaikki sopivat)',
+        multi_score_logic:'highest',
+        options:[
+          {label:'Perustaulukot ja laskenta (lukumäärät, summat)', score:1, hint:'Perustaso välttämätön, mutta ei luo kilpailuetua.'},
+          {label:'Kuvaileva analytiikka mitä tapahtui (trendit, vertailut)', score:2, hint:'Retrospektiivinen näkökulma.'},
+          {label:'Diagnostinen analytiikka miksi tapahtui (syyt, korrelaatiot)', score:3, hint:'Merkittävästi lisää datan arvoa.'},
+          {label:'Ennustava analytiikka mitä tulee tapahtumaan', score:4, hint:'Luo selkeää kilpailuetua.'},
+          {label:'Ohjaava analytiikka miten kannattaa toimia (AI-suositukset)', score:5, hint:'Huipputaso.'},
+        ]
+      },
+      {id:'u2', type:'likert',
+        text:'3.4 Käytämme dataa aktiivisesti suorituskyvyn ja vaikuttavuuden mittaamiseen.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Vaikuttavuutta ei mitata eikä tiedetä mitä mitataan.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Ei systemaattista mittaamista.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Mittaaminen satunnaista, syy-seuraussuhteet epäselviä.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Mittareita on, suurin osa keskeisistä vaikutuksista osoitettavissa.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Kattava mittaristo, tulokset ohjaavat päätöksentekoa.'},
+        ]
+      },
+    ]
+  },
+  {id:'people', icon:'', title:'4. Osaaminen & kulttuuri', subtitle:'Dataliteracy, koulutus, vastuu, datakulttuuri', color:'#8b4da0',
+    desc:'Osaaminen on datainvestointien kriittisin menestystekijä ilman osaajia parhaat työkalut jäävät käyttämättä.',
+    questions:[
+      {id:'q_trn', type:'multi',
+        text:'4.1 Millä keinoilla organisaatiossanne kehitetään henkilöstön osaamista? (valitse kaikki sopivat)',
+        multi_score_logic:'count',
+        options:[
+          {label:'Osaamistarpeet on kartoitettu', score:1, hint:'Kehittäminen alkaa nykytilan ymmärtämisestä.'},
+          {label:'Kehittämiselle on suunnitelma ja aikataulu', score:1, hint:'Suunnitelmallisuus tuottaa parempia tuloksia kuin reaktiivinen koulutus.'},
+          {label:'Itseopiskelumahdollisuuksia on tarjolla', score:1, hint:'Matala kynnys oppimiseen tukee jatkuvaa kehittymistä.'},
+          {label:'Oppiminen tapahtuu myös työn ohessa yhdessä tekemällä', score:1, hint:'Käytännön tekeminen ja kollegoilta oppiminen ovat tehokkaita tapoja kehittyä.'},
+          {label:'Ulkopuolista koulutusta tuetaan', score:1, hint:'Organisaation ulkopuolinen näkökulma tuo uusia ajatuksia.'},
+          {label:'Hyödynnetään julkisia tai rahoitettuja koulutusohjelmia', score:1, hint:'Julkinen tuki osaamisen kehittämiseen on monesti hyödyntämättä.'},
+        ]
+      },
+      {id:'s1', type:'likert',
+        text:'4.2 Kuinka hyvin henkilöstömme pystyy lukemaan, tulkitsemaan ja hyödyntämään dataa omassa työroolissaan?',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Datan osaaminen on hajanaista, vain harvoilla on kyky tulkita dataa.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Yksittäisissä tiimeissä löytyy osaamista, mutta se ei leviä laajemmalle.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Perustason lukutaito löytyy, mutta soveltaminen liiketoimintaan on epätasaista.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Useimmat tiimit pystyvät itsenäiseen datan hyödyntämiseen omassa työssään.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Datan osaaminen on laaja-alaista ja kytkeytyy selkeästi liiketoiminnan kehittämiseen.'},
+        ]
+      },
+      {id:'c1', type:'likert',
+        text:'4.3 Vastuu datasta on organisaatiossamme selkeästi jaettu eri tiimien kesken.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Data mielletään IT:n asiaksi, muut tiimit eivät koe siihen yhteyttä.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Osa tiimeistä ottaa vastuuta, osa ei näe sitä omana tehtävänään.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Periaate on tuttu, mutta käytännössä vastuu kasautuu harvoille.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Tiimit vastaavat omasta datastaan. Yksittäisiä poikkeuksia esiintyy.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Vastuu on selkeästi jaettu ja roolit nimetty läpi organisaation.'},
+        ]
+      },
+    ]
+  },
+  {id:'responsibility', icon:'', title:'5. Vastuullisuus & tietoturva', subtitle:'GDPR, tietosuoja, kyberturvallisuus, eettinen data', color:'#2d6e40',
+    desc:'GDPR-sakot voivat olla jopa 4% liikevaihdosta. Vastuullisuus on kasvava kilpailutekijä.',
+    questions:[
+      {id:'q_eth', type:'likert',
+        text:'5.1 Organisaatiomme eettinen datankäyttö on kypsällä tasolla.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Vastuullinen datankäyttö ei ole agendalla.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Tietoisuus kasvaa, mutta ei vielä konkreettisia toimia.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Ensimmäiset käytännöt kirjoitettu.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Prosessit käytössä joissakin yksiköissä, vaatimustenmukaisuus kehittyy.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Kattava eettinen datankäyttöohjelma organisaatiolaajuisesti.'},
+        ]
+      },
+      {id:'s3', type:'likert',
+        text:'5.2 Henkilöstömme osaa toimia tietomurto- tai tietosuojaloukkaustilanteessa.',
+        options:[
+          {label:'Täysin eri mieltä', score:1, desc:'Ei tietoturvakoulutusta. Vakava GDPR-riski.'},
+          {label:'Osittain eri mieltä', score:2, desc:'Jotkut avainhenkilöt tietävät, mutta tieto ei ole levinnyt organisaatioon.'},
+          {label:'Ei samaa eikä eri mieltä', score:3, desc:'Ohjeet ovat olemassa, mutta koulutuksen kattavuus on epäselvä.'},
+          {label:'Osittain samaa mieltä', score:4, desc:'Säännölliset tietoturvakoulutukset. Useimmat tietävät miten toimia.'},
+          {label:'Täysin samaa mieltä', score:5, desc:'Kattava tietoturvakoulutusohjelma. Harjoitusskenaarioita tehdään säännöllisesti.'},
+        ]
+      },
+      {id:'q_sec', type:'multi',
+        text:'5.3 Mitkä seuraavista tietoturvan käytännöistä ovat organisaatiossanne käytössä? (valitse kaikki sopivat)',
+        multi_score_logic:'count',
+        options:[
+          {label:'Tietoturvariskit on arvioitu ja kirjattu', score:1, hint:'Riskien tunnistaminen on kaiken tietoturvatyön lähtökohta.'},
+          {label:'Pääsy järjestelmiin ja dataan on rajattu tarpeen mukaan', score:1, hint:'Käyttöoikeuksien hallinta on yksi tehokkaimmista suojakeinoista.'},
+          {label:'Tiedoista otetaan varmuuskopiot ja palautuminen on testattu', score:1, hint:'Palautumiskyky on yhtä tärkeä kuin suojautuminen.'},
+          {label:'Henkilöstöä koulutetaan tietoturvakäytännöissä', score:1, hint:'Suuri osa tietoturvaloukkauksista johtuu inhimillisistä virheistä.'},
+          {label:'Tietosuojavaatimukset on huomioitu prosesseissa', score:1, hint:'Tietosuoja on luottamuksen rakentamista, ei vain velvollisuus.'},
+          {label:'Tietoturvan tilaa seurataan aktiivisesti', score:1, hint:'Jatkuva seuranta mahdollistaa nopean reagoinnin poikkeamiin.'},
+        ]
+      },
+    ]
+  },
+];
+
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+const ANS = {};
+let activeTab = 0;
+let radarInst = null;
+let maxStep = 1;
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+function init(){
+  renderTabs();
+  updateProgress();
+  document.getElementById('prog-denom').textContent = `/ ${allQs().length} vastattu`;
+}
+
+// ─────────────────────────────────────────
+// RENDER TABS
+// ─────────────────────────────────────────
+function renderTabs(){
+  const nav = document.getElementById('tab-nav');
+  const panels = document.getElementById('tab-panels');
+
+  nav.innerHTML = '';
+
+  panels.innerHTML = DIMS.map((dim, di) => `
+    <div class="tab-panel active" id="tab-panel-${dim.id}">
+      <div class="tab-header" onclick="togglePanel('${dim.id}')" style="cursor:pointer">
+        <div class="tab-accent" style="background:${dim.color}"></div>
+        <div class="tab-icon">${dim.icon}</div>
+        <div class="tab-info">
+          <div class="tab-title">${dim.title}</div>
+          <div class="tab-sub">${dim.subtitle}</div>
+        </div>
+        <div class="tab-progress" id="tab-score-${dim.id}">0/${dim.questions.length}</div>
+        <div class="tab-toggle" id="toggle-${dim.id}">▼</div>
+      </div>
+      <div class="tab-body" id="body-${dim.id}">
+        ${dim.questions.map(q => renderQ(q)).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function togglePanel(id){
+  const body = document.getElementById('body-' + id);
+  const arrow = document.getElementById('toggle-' + id);
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  arrow.textContent = open ? '▶' : '▼';
+}
+
+function switchTab(di){
+  activeTab = di;
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===di));
+  document.querySelectorAll('.tab-panel').forEach((p,i) => p.classList.toggle('active', i===di));
+  document.getElementById(`tab-btn-${DIMS[di].id}`)?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+}
+
+function refreshBadge(dim){
+  if(!dim) return;
+  const el = document.getElementById(`tab-score-${dim.id}`);
+  if(!el) return;
+  const answered = dim.questions.filter(q => ANS[q.id] !== undefined).length;
+  const total = dim.questions.length;
+  el.textContent = `${answered}/${total}`;
+  el.style.background = answered === total ? 'var(--g)' : '#eee';
+  el.style.color = answered === total ? '#fff' : '#555';
+}
+
+function renderQ(q){
+  const tool = '';
+  const ctx = q.context ? `<div class="q-context">${q.context}</div>` : '';
+  let body = '';
+
+  if(q.type==='radio' || q.type==='select'){
+    body = `<div class="opts-list">${q.options.map((o,i) => `
+      <div class="opt-wrap" id="opt-${q.id}-${i}" onclick="selectOpt('${q.id}',${i})">
+        <div class="opt-top">
+          <input type="radio" name="${q.id}" value="${i}">
+          <div class="opt-main">
+            <div class="opt-label-row">
+              <span class="opt-label-text">${o.label}</span>
+              ${o.score ? `<span class="opt-level lv${o.score}">Taso ${o.score}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        ${o.desc ? `<div class="opt-desc">${o.desc}</div>` : ''}
+      </div>`).join('')}</div>`;
+
+  } else if(q.type==='likert'){
+    body = `<div class="lk-options-col">${q.options.map((o,i) => `
+      <label class="lk-row" id="opt-${q.id}-${i}" onclick="selectLikert('${q.id}',${i})">
+        <input type="radio" name="${q.id}" value="${i}">
+        <div class="lk-row-content">
+          <div class="lk-row-top">
+            <span class="lk-num lv${i+1}">${i+1}</span>
+            <span class="lk-label-text">${o.label}</span>
+          </div>
+          ${o.desc ? `<div class="lk-row-desc">${o.desc}</div>` : ''}
+        </div>
+      </label>`).join('')}</div>`;
+
+  } else if(q.type==='multi'){
+    body = `<div class="multi-opts">${q.options.map((o,i) => `
+      <div class="ms-wrap" id="opt-${q.id}-${i}">
+        <div class="ms-top">
+          <input type="checkbox" name="${q.id}" value="${i}" onchange="selectMulti('${q.id}',${i},this.checked)">
+          <div class="ms-content">
+            <div class="ms-label">${o.label}</div>
+            ${o.hint ? `<div class="ms-hint">${o.hint}</div>` : ''}
+          </div>
+        </div>
+      </div>`).join('')}
+      ${''}</div>`;
+  }
+
+  return `<div class="q-block" id="qb-${q.id}">
+    <div class="q-text">${q.text}</div>
+    ${ctx}${tool}${body}
+    <div class="ua-hint">↑ Vastaa tähän ennen jatkamista</div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────
+// INTERACTION
+// ─────────────────────────────────────────
+function selectOpt(qId, idx){
+  const q = findQ(qId);
+  ANS[qId] = {idx, score: q.options[idx].score};
+  q.options.forEach((_,i) => {
+    document.getElementById(`opt-${qId}-${i}`)?.classList.toggle('sel', i===idx);
+    const inp = document.querySelector(`#opt-${qId}-${i} input[type=radio]`);
+    if(inp) inp.checked = (i===idx);
+  });
+  document.getElementById(`qb-${qId}`)?.classList.remove('unanswered');
+  updateProgress(); refreshBadge(findDim(qId));
+}
+
+function selectLikert(qId, idx){
+  const q = findQ(qId);
+  ANS[qId] = {idx, score: q.options[idx].score};
+  q.options.forEach((_,i) => {
+    document.getElementById(`opt-${qId}-${i}`)?.classList.toggle('sel', i===idx);
+    const inp = document.querySelector(`#opt-${qId}-${i} input`);
+    if(inp) inp.checked = (i===idx);
+  });
+  document.getElementById(`qb-${qId}`)?.classList.remove('unanswered');
+  updateProgress(); refreshBadge(findDim(qId));
+}
+
+function selectMulti(qId, idx, checked){
+  const q = findQ(qId);
+  document.getElementById(`opt-${qId}-${idx}`)?.classList.toggle('sel', checked);
+  const selected = [];
+  q.options.forEach((o,i) => {
+    const cb = document.querySelector(`#opt-${qId}-${i} input[type=checkbox]`);
+    if(cb?.checked) selected.push(o.score);
+  });
+  if(selected.length > 0){
+    const score = q.multi_score_logic==='count'
+      ? Math.max(1, Math.round(selected.length/q.options.length*5))
+      : Math.max(...selected);
+    ANS[qId] = {idx:'multi', score};
+    document.getElementById(`qb-${qId}`)?.classList.remove('unanswered');
+  } else { delete ANS[qId]; }
+  updateProgress(); refreshBadge(findDim(qId));
+}
+
+// ─────────────────────────────────────────
+// SCORING
+// ─────────────────────────────────────────
+function findQ(id){ for(const d of DIMS) for(const q of d.questions) if(q.id===id) return q; return null; }
+function findDim(qId){ for(const d of DIMS) for(const q of d.questions) if(q.id===qId) return d; return null; }
+function allQs(){ return DIMS.flatMap(d => d.questions); }
+function dimScore(dim){ const scores = dim.questions.filter(q => ANS[q.id]!==undefined).map(q => ANS[q.id].score); return scores.length ? scores.reduce((a,b)=>a+b)/scores.length : 2.5; }
+function overallScore(){ return DIMS.map(d => dimScore(d)).reduce((a,b)=>a+b)/DIMS.length; }
+
+function getMeta(s){
+  if(s<1.8) return {level:'Alkuvaihe', tag:'Taso 1', mult:0.25, bg:'#9b2310', fg:'#fdecea'};
+  if(s<2.5) return {level:'Kehittyvä', tag:'Taso 2', mult:0.45, bg:'#92500a', fg:'#fff3d9'};
+  if(s<3.3) return {level:'Oppiva',    tag:'Taso 3', mult:0.65, bg:'#7a5c00', fg:'#fefce8'};
+  if(s<4.0) return {level:'Kehittynyt',tag:'Taso 4', mult:0.85, bg:'#185c35', fg:'#e8f5e9'};
+  return              {level:'Hallitseva',tag:'Taso 5', mult:1.0,  bg:'#0d5446', fg:'#e0f4f0'};
+}
+
+function updateProgress(){
+  const all = allQs(), n = all.filter(q => ANS[q.id]!==undefined).length, total = all.length;
+  const pct = Math.round(n/total*100);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-n').textContent = n;
+  const note = document.getElementById('prog-note');
+  if(note) note.textContent = n<total ? `${total-n} kysymystä odottaa vastausta` : '';
+  // Portaali-tallennus
+  const score = overallScore();
+  const meta = getMeta(score);
+  localStorage.setItem('portaali_kypsyys', JSON.stringify({
+    pisteet: Math.round(score * 10) / 10,
+    taso: meta.level,
+    vastattu: n,
+    yhteensa: total,
+    paivitetty: Date.now()
+  }));
+}
+
+// ─────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────
+function tryGoTo2(){
+  const unanswered = allQs().filter(q => ANS[q.id]===undefined);
+  if(unanswered.length){
+    document.getElementById('val-banner').style.display = 'block';
+    unanswered.forEach(q => document.getElementById(`qb-${q.id}`)?.classList.add('unanswered'));
+    const fd = findDim(unanswered[0].id);
+    if(fd){ const di = DIMS.indexOf(fd); if(di>=0) switchTab(di); }
+    setTimeout(() => document.getElementById(`qb-${unanswered[0].id}`)?.scrollIntoView({behavior:'smooth',block:'center'}), 150);
+    return;
+  }
+  document.getElementById('val-banner').style.display = 'none';
+  buildStep2();
+  goTo(2);
+}
+
+function goTo(n){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${n}`).classList.add('active');
+  // update step dots
+  document.querySelectorAll('.step').forEach((el,i) => {
+    el.classList.remove('active','done');
+    if(i+1 < n) el.classList.add('done');
+    else if(i+1 === n) el.classList.add('active');
+  });
+  document.querySelectorAll('.step-line').forEach((el,i) => {
+    el.classList.toggle('done', i+1 < n);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function tryNav(n){ goTo(n); }
+
+function randomFill(){
+  DIMS.forEach(dim => {
+    dim.questions.forEach(q => {
+      if(q.type==='radio'||q.type==='select'){
+        const idx = Math.floor(Math.random()*q.options.length);
+        ANS[q.id] = {idx, score: q.options[idx].score};
+      } else if(q.type==='likert'){
+        const idx = Math.floor(Math.random()*q.options.length);
+        ANS[q.id] = {idx, score: q.options[idx].score};
+      } else if(q.type==='multi'){
+        const n = Math.max(1, Math.floor(Math.random()*q.options.length));
+        const idxs = [...q.options.keys()].sort(()=>Math.random()-.5).slice(0,n);
+        const scores = idxs.map(i => q.options[i].score);
+        const score = q.multi_score_logic==='count'
+          ? Math.max(1, Math.round(idxs.length/q.options.length*5))
+          : Math.max(...scores);
+        ANS[q.id] = {idx:'multi', score, idxs};
+      }
+    });
+  });
+  // Restore visuals
+  DIMS.forEach(dim => {
+    dim.questions.forEach(q => {
+      const a = ANS[q.id];
+      if(!a) return;
+      if(q.type==='radio'||q.type==='select'){
+        q.options.forEach((_,i) => {
+          document.getElementById(`opt-${q.id}-${i}`)?.classList.toggle('sel', i===a.idx);
+          const inp = document.querySelector(`#opt-${q.id}-${i} input[type=radio]`);
+          if(inp) inp.checked = (i===a.idx);
+        });
+      } else if(q.type==='likert'){
+        q.options.forEach((_,i) => {
+          document.getElementById(`opt-${q.id}-${i}`)?.classList.toggle('sel', i===a.idx);
+          const inp = document.querySelector(`#opt-${q.id}-${i} input`);
+          if(inp) inp.checked = (i===a.idx);
+        });
+      } else if(q.type==='multi'){
+        (a.idxs||[]).forEach(i => {
+          document.getElementById(`opt-${q.id}-${i}`)?.classList.add('sel');
+          const cb = document.querySelector(`#opt-${q.id}-${i} input[type=checkbox]`);
+          if(cb) cb.checked = true;
+        });
+      }
+      document.getElementById(`qb-${q.id}`)?.classList.remove('unanswered');
+      refreshBadge(dim);
+    });
+  });
+  updateProgress();
+}
+
+// ─────────────────────────────────────────
+// STEP 2
+// ─────────────────────────────────────────
+function buildStep2(){
+  const s = overallScore(), meta = getMeta(s);
+  const pct = Math.round((s-1)/4*100);
+  const weakDim = [...DIMS].sort((a,b) => dimScore(a)-dimScore(b))[0];
+
+  // Hero
+  document.getElementById('maturity-hero-wrap').innerHTML = '';
+
+  // Theme cards
+  document.getElementById('themes-grid').innerHTML = DIMS.map(d => {
+    const sc = dimScore(d), p = ((sc-1)/4*100).toFixed(1);
+    const barColor = sc<2 ? 'var(--red)' : sc<3.2 ? 'var(--gold)' : 'var(--g)';
+    const m = getMeta(sc);
+    return `<div class="theme-card" style="border-left-color:${d.color}">
+      <div class="tc-icon">${d.icon}</div>
+      <div class="theme-card-inner">
+        <div class="tc-name">${d.title}</div>
+        <div class="tc-bar-track"><div class="tc-bar-fill" style="width:${p}%;background:${barColor}"></div></div>
+        <div class="tc-meta"><span>${m.level}</span><span>${sc.toFixed(1)}/5</span></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Radar
+  if(radarInst) radarInst.destroy();
+  const ctx = document.getElementById('radar-canvas')?.getContext('2d');
+  if(ctx) radarInst = new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels: DIMS.map(d => d.title),
+      datasets:[{
+        label:'Kypsyystaso',
+        data: DIMS.map(d => dimScore(d)),
+        borderColor:'#4a7c59',
+        backgroundColor:'rgba(74,124,89,.12)',
+        pointBackgroundColor:'#4a7c59',
+        pointRadius:4, borderWidth:2, pointHoverRadius:6
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{r:{min:1,max:5,ticks:{stepSize:1,font:{size:9},color:'#aaa',backdropColor:'transparent'},
+        grid:{color:'rgba(0,0,0,0.06)'},angleLines:{color:'rgba(0,0,0,0.08)'},
+        pointLabels:{font:{family:'DM Sans',size:10},color:'#4a5568'}}}
+    }
+  });
+
+  // Bar chart
+  document.getElementById('bar-chart').innerHTML = DIMS.map(d => {
+    const sc = dimScore(d), pct2 = Math.round((sc-1)/4*100);
+    const col = sc<2 ? 'var(--red)' : sc<3.2 ? 'var(--gold)' : 'var(--g)';
+    return `<div style="margin-bottom:11px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+        <span style="font-size:11px;font-weight:700">${d.icon} ${d.title}</span>
+        <span style="font-size:10px;color:#555">${getMeta(sc).level} · ${sc.toFixed(1)}/5</span>
+      </div>
+      <div style="height:8px;background:var(--bdr);border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${pct2}%;background:${col};border-radius:4px;transition:width .8s ease"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Priority cards
+  buildInsights(s, meta);
+}
+
+const ACTIONS = {
+  strategy:  {actions:['Datastrategiatyöpaja johdolle (1 2 päivää)','Datavastaavan roolin määrittely','Datatavoitteet johtoryhmän kvartaalikatsaukseen'],why:'Johdon sitoutuminen on edellytys kaikelle muulle ilman sitä resurssit ja prioriteetit eivät kohdistu oikein.'},
+  dataquality:{actions:['Datakatalogit ja omistajuudet dokumentoiksi','Automaattiset validointisäännöt avaindatalle','Datalaadun mittarit ja seuranta'],why:'Huonolaatuinen data pilaa hyvätkin kehityshankkeet laadun varmistaminen on kaiken muun edellytys.'},
+  analytics:  {actions:['Johdon seurantanäkymät','Analytiikka-alustan käyttöönotto tai laajentaminen','Ennustavan analytiikan pilotti yhdelle prosessille'],why:'Datapohjainen päätöksenteko parantaa päätösten laatua ja nopeutta mitä enemmän analytiikkakypsyyttä, sitä nopeampi kehitys.'},
+  people:     {actions:['Dataliteracy-koulutus koko henkilöstölle','Analytiikkakoulutus avainhenkilöille','Muutosjohtamisen ohjelma digitalisaatioon'],why:'Osaaminen on datakehityksen kriittisin menestystekijä ilman osaajia parhaat työkalut jäävät käyttämättä.'},
+  responsibility:{actions:['GDPR-auditointi ja toimintaohjeistus','Tietoturvakoulutus ja -harjoitukset','Vastuullisuusmittaristo digitaaliselle toiminnalle'],why:'Tietoturva ja vastuullisuus ovat perusedellytys ilman niitä kaikkia muita kehityshankkeita voidaan joutua keskeyttämään.'},
+};
+
+function buildInsights(s, meta){
+  const sorted = [...DIMS].sort((a,b) => dimScore(a)-dimScore(b));
+  const strong = [...DIMS].sort((a,b) => dimScore(b)-dimScore(a)).filter(d => dimScore(d)>=3.5).slice(0,2);
+  const biggestGap = sorted[0];
+
+  let html = `<div class="summary-card">
+    <div class="sc-grid" style="margin-top:0;margin-bottom:0">
+      <div class="sc-stat"><span class="kv">${s.toFixed(1)}/5</span><span class="kl">Kokonaispisteet</span></div>
+      <div class="sc-stat"><span class="kv">${meta.level}</span><span class="kl">Kypsyystaso</span></div>
+      <div class="sc-stat"><span class="kv">${biggestGap.icon} ${biggestGap.title}</span><span class="kl">Korkein prioriteetti</span></div>
+    </div>
+  </div>`;
+
+  sorted.forEach((dim, rank) => {
+    const sc = dimScore(dim);
+    const pb = ACTIONS[dim.id];
+    if(!pb) return;
+    const gap = 5 - sc;
+    const pctFull = Math.round((sc-1)/4*100);
+    const priority = rank===0 ? {lbl:' Korkein prioriteetti', bdr:'var(--red)', scoreColor:'var(--red)'} :
+                     rank===1 ? {lbl:' Korkea prioriteetti',   bdr:'#c8900a',    scoreColor:'#c8900a'} :
+                     rank===2 ? {lbl:' Kohtalainen prioriteetti', bdr:'#c5a83e', scoreColor:'#c5a83e'} :
+                                {lbl:' Hyvällä tasolla',        bdr:'var(--g)',  scoreColor:'var(--g)'};
+
+    html += `<div class="prio-card" style="border-left:4px solid ${priority.bdr}">
+      <div class="prio-head">
+        <div>
+          <div class="prio-label">${priority.lbl}</div>
+          <div class="prio-title">${dim.icon} ${dim.title}${sc>=4?' ':''}</div>
+          <div class="prio-meta">${dim.subtitle}</div>
+        </div>
+        <div class="prio-score">
+          <div class="prio-score-val" style="color:${priority.scoreColor}">${sc.toFixed(1)}<span style="font-size:12px;color:#aaa;font-weight:600">/5</span></div>
+          <div class="prio-score-bar"><div class="prio-score-fill" style="width:${pctFull}%;background:${priority.scoreColor}"></div></div>
+        </div>
+      </div>
+
+    </div>`;
+  });
+
+  document.getElementById('insights-section').innerHTML = html;
+}
+
+function var_red(){ return 'var(--red)'; } // helper to avoid template literal issues
+
+// ─────────────────────────────────────────
+// START
+// ─────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

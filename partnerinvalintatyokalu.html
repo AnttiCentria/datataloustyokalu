@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partnerin valinta</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --g: #4a7c59; --gd: #2d6e40; --gl: #a8d060;
+  --bg: linear-gradient(135deg, #e8f5e9 0%, #f1f8f2 60%, #e0ece3 100%);
+  --card: #fff; --bdr: #c8d6c0; --tx: #1a2e1f; --sub: #555;
+  --red: #c0392b; --yel: #e6ac00;
+  --f: 'Inter', -apple-system, sans-serif;
+}
+
+body { font-family: var(--f); background: var(--bg); color: var(--tx); min-height: 100vh; }
+
+/* HERO */
+.hero { background: #fff; border-bottom: 1.5px solid var(--bdr); padding: 24px 24px 20px; text-align: center; }
+.hero h1 { font-size: clamp(18px, 3vw, 26px); font-weight: 800; margin-bottom: 5px; }
+.hero h1 span { color: var(--g); }
+.hero p { color: var(--sub); font-size: 16px; max-width: 500px; margin: 0 auto; line-height: 1.6; }
+
+.outer { max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
+
+/* SECTION */
+.stitle { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.sdesc { color: var(--sub); font-size: 15px; margin-bottom: 18px; line-height: 1.6; }
+
+/* SECTION HEADING */
+.sh { font-size: 11px; font-weight: 800; color: var(--g); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.sh::after { content: ''; flex: 1; height: 1px; background: var(--bdr); }
+
+/* PARTNER CARDS */
+.partners-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+
+.partner-card { background: #fff; border: 1.5px solid var(--bdr); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 8px rgba(74,124,89,0.06); }
+.pc-head { display: flex; align-items: center; padding: 12px 15px; gap: 10px; cursor: pointer; background: #fafcfa; border-bottom: 1.5px solid var(--bdr); }
+.pc-icon { font-size: 18px; flex-shrink: 0; }
+.pc-info { flex: 1; }
+.pc-name { font-size: 17px; font-weight: 800; }
+.pc-sub { font-size: 14px; color: var(--sub); margin-top: 2px; }
+.pc-score { text-align: right; flex-shrink: 0; }
+.pc-score .num { font-size: 20px; font-weight: 800; }
+.pc-score .lbl { font-size: 12px; color: var(--sub); text-transform: uppercase; letter-spacing: 0.07em; }
+.pc-chv { color: #bbb; font-size: 11px; margin-left: 4px; }
+.rm-card { background: transparent; border: 1.5px solid #e0e0e0; border-radius: 6px; color: #aaa; cursor: pointer; font-size: 12px; padding: 2px 7px; transition: all 0.15s; flex-shrink: 0; }
+.rm-card:hover { color: var(--red); border-color: #f5c6c6; }
+
+.pc-body { padding: 14px; }
+
+/* FIELDS */
+.field-g { display: flex; flex-direction: column; gap: 4px; }
+.field-g label { font-size: 12px; font-weight: 700; color: var(--sub); letter-spacing: 0.07em; text-transform: uppercase; }
+.fi { background: #f7faf5; border: 1.5px solid var(--bdr); border-radius: 8px; padding: 9px 12px; color: var(--tx); font-family: var(--f); font-size: 15px; outline: none; transition: border-color 0.2s; width: 100%; }
+.fi:focus { border-color: var(--g); box-shadow: 0 0 0 2px rgba(74,124,89,0.1); }
+.fi::placeholder { color: #bbb; }
+textarea.fi { resize: vertical; min-height: 56px; }
+
+/* SCORE BAR */
+.score-bar-wrap { margin-bottom: 8px; }
+.score-bar-track { height: 5px; background: #dde8dd; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.score-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+
+/* CRITERIA IN CARD */
+.crit-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+.crit-item { display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px 5px 11px; border-radius: 20px; border: 1.5px solid var(--bdr); background: #fff; transition: all 0.15s; cursor: pointer; }
+.crit-item.on { border-color: var(--g); background: rgba(74,124,89,0.1); }
+.crit-dot { width: 7px; height: 7px; border-radius: 50%; background: #c8d6c0; flex-shrink: 0; transition: background 0.15s; }
+.crit-item.on .crit-dot { background: var(--g); }
+.crit-label { font-size: 12px; font-weight: 700; color: var(--sub); transition: color 0.15s; white-space: nowrap; }
+.crit-item.on .crit-label { color: var(--g); }
+.crit-edit { display: none; }
+.crit-item.editing { border-radius: 10px; padding: 8px 10px; flex-direction: column; align-items: flex-start; gap: 4px; }
+.crit-item.editing .crit-edit { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.crit-item.editing .crit-label { display: none; }
+.crit-x { background: transparent; border: none; color: #bbb; cursor: pointer; font-size: 11px; padding: 0 2px; line-height: 1; transition: color 0.15s; flex-shrink: 0; }
+.crit-x:hover { color: #c0392b; }
+.crit-add:hover { border-color: var(--g) !important; background: #f0f7f2 !important; }
+.crit-add:hover .crit-dot { background: var(--g) !important; }
+.crit-add:hover .crit-label { color: var(--g) !important; }
+
+/* ADD BUTTONS */
+.add-btn { width: 100%; padding: 11px; background: #fff; border: 1.5px dashed var(--bdr); border-radius: 10px; color: var(--sub); font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: var(--f); display: flex; align-items: center; justify-content: center; gap: 7px; }
+.add-btn:hover { border-color: var(--g); color: var(--g); background: #f0f7f2; }
+
+/* RANKING TABLE */
+.rank-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 8px rgba(74,124,89,0.06); border: 1.5px solid var(--bdr); margin-top: 18px; }
+.rank-table th { background: #f0f7f2; color: #2d4a35; font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; padding: 9px 14px; text-align: left; border: 1.5px solid var(--bdr); }
+.rank-table td { padding: 10px 14px; border: 1.5px solid var(--bdr); font-weight: 600; font-size: 14px; }
+.rank-table tr:nth-child(even) td { background: #fafcfa; }
+.rank-1 td { background: #e8f5e9 !important; font-weight: 800; }
+
+/* DIVERSITY METRICS */
+.metric-card {
+  background: #fff;
+  border: 1.5px solid var(--bdr);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 6px rgba(74,124,89,0.06);
+}
+.metric-label { font-size: 11px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+.metric-value { font-size: 26px; font-weight: 800; color: var(--tx); line-height: 1.1; }
+.metric-sub { font-size: 11px; color: var(--sub); margin-top: 2px; }
+
+/* PATH ROWS */
+.path-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr 36px;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  background: #f7faf5;
+  border: 1.5px solid var(--bdr);
+  border-radius: 8px;
+}
+.path-row select {
+  border: 1.5px solid var(--bdr); background: #fff;
+  border-radius: 6px; padding: 7px 9px;
+  font-family: var(--f); font-size: 13px; color: var(--tx);
+  outline: none; cursor: pointer; width: 100%;
+}
+.path-row select:focus { border-color: var(--g); }
+.path-arrow {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.path-types { display: flex; gap: 4px; }
+.path-type-btn {
+  font-size: 10px; padding: 3px 7px; border-radius: 4px;
+  border: 1.5px solid var(--bdr); cursor: pointer; background: #fff;
+  color: var(--sub); font-family: var(--f); font-weight: 700;
+}
+.path-type-btn.active { background: var(--g); color: #fff; border-color: var(--g); }
+.path-note {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  font-size: 12px;
+  padding: 6px 10px;
+  background: #fff;
+  border: 1px solid var(--bdr);
+  border-radius: 6px;
+  color: var(--tx);
+  font-family: var(--f);
+  outline: none;
+  width: 100%;
+}
+.path-note:focus { border-color: var(--g); }
+
+.sum-card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1.5px solid var(--bdr);
+  padding: 0;
+  box-shadow: 0 1px 6px rgba(74,124,89,0.06);
+  overflow: hidden;
+}
+.sum-card-stripe { height: 5px; width: 100%; }
+.sum-card-body { padding: 18px 20px; }
+.sum-card-name { font-size: 18px; font-weight: 800; color: var(--tx); margin-bottom: 2px; }
+.sum-card-industry { font-size: 14px; color: var(--sub); margin-bottom: 8px; }
+.sum-card-collab { font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+.sum-card-detail { font-size: 13px; color: var(--sub); margin-bottom: 6px; font-style: italic; }
+.sum-card-reason { font-size: 13px; color: var(--tx); margin-bottom: 8px; line-height: 1.5; }
+.sum-card-score { display: flex; align-items: center; gap: 8px; }
+.sum-card-score-num { font-size: 22px; font-weight: 800; }
+.sum-card-score-lbl { font-size: 13px; color: var(--sub); }
+.sum-card-bar { height: 4px; background: #e0e8e0; border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.sum-card-bar-fill { height: 100%; border-radius: 2px; }
+.sum-card-dots { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid #eef4ee; }
+
+.empty-state { text-align: center; padding: 28px; color: #aaa; font-size: 13px; border: 1.5px dashed var(--bdr); border-radius: 12px; }
+
+/* HINT */
+.hint { font-size: 13px; color: var(--sub); line-height: 1.6; padding: 9px 13px; background: #f7faf5; border-left: 3px solid var(--g); border-radius: 0 7px 7px 0; margin-bottom: 12px; }
+
+/* NAV */
+.nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 10px; flex-wrap: wrap; }
+.nav-btn { padding: 9px 20px; border-radius: 10px; font-family: var(--f); font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; border: none; }
+.btn-ghost { background: transparent; color: var(--sub); border: 1.5px solid var(--bdr) !important; font-family: var(--f); font-size: 14px; font-weight: 700; padding: 9px 18px; border-radius: 10px; cursor: pointer; }
+.btn-ghost:hover { color: var(--g); border-color: var(--g) !important; }
+
+/* SVG CHECK */
+.chk { width: 10px; height: 8px; }
+
+@media print {
+  .hero, .nav-row, .add-btn, .rm-card, .pc-chv, .crit-x { display: none !important; }
+  body { background: #fff; }
+  .outer { padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1><span>Partnerit</span></h1>
+  <p>Kartoita ja vertaile kumppaneita. Työkalu sopii yhtä hyvin nykyisille partnereille kuin vasta harkinnassa oleville.</p>
+</div>
+
+<div class="outer">
+
+  <div style="margin-bottom:16px">
+    <div class="stitle">Partnerit</div>
+    <div class="sdesc">Pisteytä kriteerit suoraan kortin sisällä. Näet pisteytyksen automaattisesti.</div>
+  </div>
+
+  <div class="partners-list" id="partners-list"></div>
+
+  <button class="add-btn" onclick="addPartner()">＋ Lisää uusi partneri</button>
+
+  <div id="ranking-wrap" style="display:none">
+
+    <!-- MONIMUOTOISUUDEN MITTARIT -->
+    <div class="sh" style="margin-top:18px">Verkoston monimuotoisuus</div>
+    <div id="diversity-metrics" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:18px"></div>
+
+    <!-- NYKYINEN VERKOSTO -->
+    <div class="sh" id="sh-nykyiset" style="margin-top:18px">Nykyinen verkosto</div>
+    <div id="legend-nykyiset" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
+    <div id="cards-nykyiset" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:18px"></div>
+
+    <!-- HARKINNASSA -->
+    <div class="sh" id="sh-harkinnassa">Harkinnassa</div>
+    <div id="legend-harkinnassa" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
+    <div id="cards-harkinnassa" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:18px"></div>
+
+    <!-- TUTKAKAAVIO -->
+    <div class="sh">Yhteistyömuotojen kattavuus</div>
+    <div style="font-size:13px;color:var(--sub);margin-bottom:12px;line-height:1.5">
+      Näe miltä alueilta nykyinen verkosto on jo katettu ja missä on vielä aukkoja. Poista muodot jotka eivät ole firmallesi relevantteja — kaavio heijastaa vain teille arvokkaita yhteistyötapoja.
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding:12px 14px;background:#f7faf5;border:1.5px solid var(--bdr);border-radius:10px">
+      <span style="font-size:11px;font-weight:700;color:var(--sub);width:100%;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.07em">Hallinnoi muotoja</span>
+      <div id="collab-type-manager" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      <button onclick="addGlobalCollabType()" style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;border:1.5px dashed var(--bdr);background:#fff;color:var(--sub);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer">＋ Lisää muoto</button>
+    </div>
+    <div style="background:#fff;border:1.5px solid var(--bdr);border-radius:12px;padding:18px;margin-bottom:18px">
+      <svg id="radar-svg" width="100%" viewBox="0 0 600 540" style="display:block;max-width:700px;margin:0 auto"></svg>
+      <div style="display:flex;justify-content:center;gap:18px;margin-top:14px;flex-wrap:wrap">
+        <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx);font-weight:700">
+          <span style="width:14px;height:14px;background:rgba(74,124,89,0.25);border:2px solid #2d6e40;border-radius:3px"></span>
+          Nykyinen verkosto
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx);font-weight:700">
+          <span style="width:14px;height:14px;background:rgba(230,172,0,0.25);border:2px dashed #b08000;border-radius:3px"></span>
+          Harkinnassa
+        </div>
+      </div>
+    </div>
+
+    <!-- KRITEERITUTKAKAVIO -->
+    <div class="sh">Kriteerien täyttyminen verkostossa</div>
+    <div style="font-size:13px;color:var(--sub);margin-bottom:12px;line-height:1.5">
+      Kuinka monta partneria täyttää kunkin kriteerin. Vihreä on nykyinen verkosto, keltainen lisää harkinnassa olevat.
+    </div>
+    <div style="background:#fff;border:1.5px solid var(--bdr);border-radius:12px;padding:18px;margin-bottom:18px">
+      <svg id="crit-radar-svg" width="100%" viewBox="0 0 700 620" style="display:block;max-width:800px;margin:0 auto"></svg>
+      <div style="display:flex;justify-content:center;gap:18px;margin-top:14px;flex-wrap:wrap">
+        <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx);font-weight:700">
+          <span style="width:14px;height:14px;background:rgba(74,124,89,0.25);border:2px solid #2d6e40;border-radius:3px"></span>
+          Nykyinen verkosto
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx);font-weight:700">
+          <span style="width:14px;height:14px;background:rgba(230,172,0,0.25);border:2px dashed #b08000;border-radius:3px"></span>
+          Harkinnassa
+        </div>
+      </div>
+    </div>
+
+    <div class="sh">Järjestys pisteiden mukaan</div>
+    <table class="rank-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Partneri</th>
+          <th>Toimiala</th>
+          <th>Yhteistyön muoto</th>
+          <th>Pisteet</th>
+          <th>Kriteeriarvio</th>
+        </tr>
+      </thead>
+      <tbody id="rank-body"></tbody>
+    </table>
+  </div>
+
+  <div class="nav-row">
+    <div></div>
+    <button class="btn-ghost" onclick="savePdf()">📄 Tallenna PDF</button>
+  </div>
+
+</div>
+
+<script>
+// ── CRITERIA ──────────────────────────────────────────────────────────────────
+const DEFAULT_CRITERIA = [
+  { id:'kayttajat',    label:'Pääsy loppukäyttäjiin',                   desc:'Voivat järjestää haastatteluja, testejä ja observointia' },
+  { id:'omistaja',     label:'Oikea henkilö mukana ja tavoitettavissa',  desc:'Vie asiat eteenpäin ja päätökset syntyvät ilman välikäsiä' },
+  { id:'kulttuuri',    label:'Organisaatiokulttuuri tukee kehittämistä', desc:'Sisäinen halu kehittää ja antaa rehellistä palautetta' },
+  { id:'kompleksi',    label:'Riittävä kompleksisuus',                   desc:'Ongelma on tarpeeksi monitahoinen että suunnittelu tuo aitoa arvoa' },
+  { id:'yhteiskehitys',label:'Yhteiskehitysmahdollisuus',                desc:'Osallistuu aktiivisesti, ei vain hyväksy ehdotuksia' },
+  { id:'strategia',    label:'Strateginen suunta yhteensopiva',          desc:'Yhteistyö tukee molempien pidemmän tähtäimen tavoitteita' },
+  { id:'historia',     label:'Aiempi yhteistyöhistoria',                 desc:'Tunnettu kumppani, luottamus ja toimintatavat jo tiedossa' },
+  { id:'data',         label:'Arvokasta dataa tai dataosaamista',        desc:'Heillä on tietoa tai dataa jota meillä ei ole' },
+  { id:'asiakas',      label:'Yhteinen asiakas',                         desc:'Palvelemme samoja asiakkaita, yhteistyö tuo heille lisäarvoa' },
+];
+
+const DEFAULT_COLLAB_TYPES = [
+  { id:'epaselva',     label:'Vielä epäselvä',    color:'#b0b0b0' },
+  { id:'datanjako',    label:'Datanjako',        color:'#4a7c59' },
+  { id:'yhteiskehitys',label:'Yhteiskehitys',     color:'#2d6e40' },
+  { id:'lisensointi',  label:'Lisensointi',       color:'#e6ac00' },
+  { id:'pilotti',      label:'Pilotti',           color:'#3a86c8' },
+  { id:'integraatio',  label:'Integraatio',       color:'#8b5cf6' },
+  { id:'jakelu',       label:'Jakelukanava',      color:'#e67e22' },
+  { id:'tutkimus',     label:'Tutkimusyhteistyö', color:'#c0392b' },
+  { id:'muu',          label:'Muu yhteistyö',     color:'#888888' },
+];
+
+let COLLAB_TYPES = DEFAULT_COLLAB_TYPES.map(t => ({...t}));
+
+let nextCollabId = COLLAB_TYPES.length + 1;
+let criteria = DEFAULT_CRITERIA.map(c => ({...c}));
+let nextCritId = criteria.length + 1;
+let partners = [];
+let nextId = 1;
+
+const ge = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const pScore = p => p.criteria.filter(Boolean).length;
+const chkSvg = `<svg class="chk" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+
+function toggleCollabPanel() {
+  const panel = ge('collab-panel');
+  const open = panel.style.display === 'none';
+  panel.style.display = open ? 'block' : 'none';
+  if (open) renderCollabPanel();
+}
+
+function renderCollabPanel() {
+  ge('collab-type-list').innerHTML = COLLAB_TYPES.map((t, i) => `
+    <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#f7faf5;border:1.5px solid var(--bdr);border-radius:8px">
+      <input type="color" value="${t.color}"
+        onchange="COLLAB_TYPES[${i}].color=this.value;renderAll()"
+        style="width:28px;height:28px;border:1.5px solid var(--bdr);border-radius:6px;cursor:pointer;padding:2px;background:#fff;flex-shrink:0">
+      <input value="${esc(t.label)}" placeholder="Muodon nimi..."
+        oninput="COLLAB_TYPES[${i}].label=this.value;renderAll()"
+        style="flex:1;border:none;background:transparent;font-family:var(--f);font-size:13px;font-weight:600;color:var(--tx);outline:none">
+      <button onclick="removeCollabType(${i})"
+        style="background:none;border:1.5px solid #e0e0e0;border-radius:5px;color:#aaa;cursor:pointer;font-size:11px;padding:2px 7px;transition:all 0.15s"
+        onmouseover="this.style.color='#c0392b';this.style.borderColor='#f5c6c6'"
+        onmouseout="this.style.color='#aaa';this.style.borderColor='#e0e0e0'">✕</button>
+    </div>`).join('');
+}
+
+function addCollabType() {
+  COLLAB_TYPES.push({ id:'custom'+nextCollabId++, label:'', color:'#4a7c59' });
+  renderCollabPanel();
+  renderAll();
+  setTimeout(() => {
+    const inputs = ge('collab-type-list').querySelectorAll('input:not([type="color"])');
+    if (inputs.length) inputs[inputs.length-1].focus();
+  }, 50);
+}
+
+function removeCollabType(idx) {
+  const removed = COLLAB_TYPES[idx];
+  COLLAB_TYPES.splice(idx, 1);
+  partners.forEach(p => { if (p.collabtypes) p.collabtypes = p.collabtypes.filter(id => id !== removed.id); });
+  renderCollabPanel();
+  renderAll();
+}
+
+
+
+function scoreColor(s, t) {
+  const r = t ? s/t : 0;
+  if (r < 0.2) return '#c0392b';
+  if (r < 0.5) return '#e6ac00';
+  if (r < 0.75) return '#4a7c59';
+  return '#2d6e40';
+}
+function scoreLabel(s, t) {
+  const r = t ? s/t : 0;
+  if (r < 0.2) return 'Ei sovi';
+  if (r < 0.4) return 'Heikko';
+  if (r < 0.6) return 'Kohtalainen';
+  if (r < 0.8) return 'Hyvä kandidaatti';
+  if (r < 1.0) return 'Erinomainen';
+  return 'Täydellinen';
+}
+
+// ── PARTNER ACTIONS ───────────────────────────────────────────────────────────
+function addPartner() {
+  const id = nextId++;
+  partners.push({ id, open:true, name:'', industry:'', reason:'', status:'harkinnassa', collabtypes:[], collabdetail:'', sharedvalue:'', criteria: criteria.map(()=>false) });
+  renderAll();
+  setTimeout(() => {
+    const cards = document.querySelectorAll('.partner-card');
+    if (cards.length) cards[cards.length-1].scrollIntoView({behavior:'smooth', block:'nearest'});
+  }, 50);
+}
+
+function removePartner(id) {
+  partners = partners.filter(p => p.id !== id);
+  renderAll();
+}
+
+function toggleCard(id) {
+  const p = partners.find(p => p.id === id);
+  if (p) { p.open = !p.open; renderAll(); }
+}
+
+function updateField(id, field, value) {
+  const p = partners.find(p => p.id === id);
+  if (p) {
+    p[field] = value;
+    if (field === 'name') {
+      const el = document.querySelector(`#pc-${id} .pc-name`);
+      if (el) el.innerHTML = value ? esc(value) : '<span style="color:#aaa;font-weight:400">Nimetön partneri</span>';
+    }
+    if (field === 'industry') {
+      const el = document.querySelector(`#pc-${id} .pc-sub`);
+      if (el) el.textContent = value;
+    }
+    renderRanking();
+    renderSummaryCards();
+  }
+}
+
+function toggleCrit(id, ci) {
+  const p = partners.find(p => p.id === id);
+  if (p) { p.criteria[ci] = !p.criteria[ci]; renderAll(); }
+}
+
+// ── CRITERIA ACTIONS ──────────────────────────────────────────────────────────
+function updateCriterion(idx, field, value) {
+  if (criteria[idx]) { criteria[idx][field] = value; renderRanking(); renderCritRadar(); }
+}
+
+function removeCriterion(idx) {
+  criteria.splice(idx, 1);
+  partners.forEach(p => p.criteria.splice(idx, 1));
+  renderAll();
+}
+
+function addCriterion() {
+  criteria.push({ id:'c'+nextCritId++, label:'', desc:'' });
+  partners.forEach(p => p.criteria.push(false));
+  renderAll();
+  // Avaa uuden kriteerin nimeäminen heti
+  setTimeout(() => {
+    const ci = criteria.length - 1;
+    renameCriterion(ci);
+  }, 50);
+}
+
+function renameCriterion(ci) {
+  const spans = document.querySelectorAll('.crit-item:not(.crit-add)');
+  const span = spans[ci];
+  if (!span) return;
+  const label = span.querySelector('.crit-label');
+  if (!label) return;
+  const current = criteria[ci].label;
+  label.innerHTML = `<input id="crit-rename-${ci}" type="text" value="${esc(current)}" placeholder="Kriteerin nimi..."
+    style="border:none;background:transparent;font-family:var(--f);font-size:12px;font-weight:700;color:var(--g);outline:none;width:120px"
+    oninput="criteria[${ci}].label=this.value;renderCritRadar()"
+    onkeydown="if(event.key==='Enter'||event.key==='Escape'){this.blur()}"
+    onblur="renderAll()"
+    onclick="event.stopPropagation()">`;
+  const input = document.getElementById(`crit-rename-${ci}`);
+  if (input) { input.focus(); input.select(); }
+}
+
+function resetCriteria() {
+  criteria = DEFAULT_CRITERIA.map(c => ({...c}));
+  nextCritId = criteria.length + 1;
+  partners.forEach(p => { p.criteria = criteria.map(()=>false); });
+  renderAll();
+}
+
+
+
+function addCustomCollabType(partnerId) {
+  const id = 'custom_' + Date.now();
+  const colors = ['#4a7c59','#3a86c8','#8b5cf6','#e67e22','#c0392b','#e6ac00'];
+  const color = colors[COLLAB_TYPES.length % colors.length];
+  COLLAB_TYPES.push({ id, label: '', color, custom: true });
+  const p = partners.find(p => p.id === partnerId);
+  if (p) {
+    if (!p.collabtypes) p.collabtypes = [];
+    p.collabtypes.push(id);
+  }
+  renderAll();
+  // Fokusoi uusi kenttä
+  setTimeout(() => {
+    const input = document.getElementById(`custom-label-${id}`);
+    if (input) input.focus();
+  }, 50);
+}
+
+function confirmCustomCollabType(partnerId, label) {
+  if (!label || !label.trim()) return;
+  const id = 'custom_' + Date.now();
+  const colors = ['#4a7c59','#3a86c8','#8b5cf6','#e67e22','#c0392b','#e6ac00'];
+  const color = colors[COLLAB_TYPES.length % colors.length];
+  COLLAB_TYPES.push({ id, label: label.trim(), color });
+  const p = partners.find(p => p.id === partnerId);
+  if (p) {
+    if (!p.collabtypes) p.collabtypes = [];
+    p.collabtypes.push(id);
+  }
+  renderAll();
+}
+
+function resetCollabTypes() {
+  COLLAB_TYPES = DEFAULT_COLLAB_TYPES.map(t => ({...t}));
+  partners.forEach(p => {
+    if (p.collabtypes) p.collabtypes = p.collabtypes.filter(id => COLLAB_TYPES.find(t => t.id === id));
+  });
+  renderAll();
+}
+
+function toggleCollabType(partnerId, typeId) {
+  const p = partners.find(p => p.id === partnerId);
+  if (!p) return;
+  if (!p.collabtypes) p.collabtypes = [];
+  const idx = p.collabtypes.indexOf(typeId);
+  if (idx === -1) p.collabtypes.push(typeId);
+  else p.collabtypes.splice(idx, 1);
+  renderAll();
+}
+
+function renderAll() {
+  renderPartners();
+  renderRanking();
+  renderSummaryCards();
+  // Portaali-tallennus
+  const paras = partners.length ? partners.reduce((a,b) => pScore(a)>=pScore(b)?a:b) : null;
+  localStorage.setItem('portaali_partnerit', JSON.stringify({
+    maara: partners.length,
+    parasNimi: paras ? (paras.name || 'Nimetön') : null,
+    parasPisteet: paras ? pScore(paras) : 0,
+    paivitetty: Date.now()
+  }));
+}
+
+
+function renderPartners() {
+  const list = ge('partners-list');
+  if (!partners.length) {
+    list.innerHTML = '<div class="empty-state">Ei vielä partnereita. Lisää ensimmäinen ↓</div>';
+    ge('ranking-wrap').style.display = 'none';
+    return;
+  }
+
+  list.innerHTML = partners.map(p => {
+    const score = pScore(p);
+    const total = criteria.length;
+    const color = scoreColor(score, total);
+    const bar = total ? (score/total*100).toFixed(0) : 0;
+
+    const critHtml = criteria.map((c, ci) => `
+      <span class="crit-item${p.criteria[ci]?' on':''}" onclick="event.stopPropagation();toggleCrit(${p.id},${ci})">
+        <span class="crit-dot"></span>
+        <span class="crit-label">${c.label ? esc(c.label) : '<em style="opacity:0.5;font-style:normal">Nimetön</em>'}</span>
+        <button class="crit-x" onclick="event.stopPropagation();removeCriterion(${ci})" title="Poista kriteeri">✕</button>
+      </span>`).join('');
+
+    return `
+    <div class="partner-card" id="pc-${p.id}">
+      <div class="pc-head" onclick="toggleCard(${p.id})">
+        <div class="pc-info">
+          <div class="pc-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            ${p.name ? esc(p.name) : '<span style="color:#aaa;font-weight:400">Nimetön partneri</span>'}
+            <span onclick="event.stopPropagation();updateField(${p.id},'status','nykyinen');renderAll()"
+              style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;cursor:pointer;transition:all 0.15s;${p.status==='nykyinen'?'background:#e8f5e9;color:#2d6e40;border:1.5px solid #c8d6c0':'background:#f5f5f5;color:#bbb;border:1.5px solid #e0e0e0'}">Nykyinen</span>
+            <span onclick="event.stopPropagation();updateField(${p.id},'status','harkinnassa');renderAll()"
+              style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;cursor:pointer;transition:all 0.15s;${p.status==='harkinnassa'?'background:#fff8e1;color:#b08000;border:1.5px solid #f0d87a':'background:#f5f5f5;color:#bbb;border:1.5px solid #e0e0e0'}">Harkinnassa</span>
+          </div>
+          <div class="pc-sub">${esc(p.industry)}</div>
+        </div>
+        <div class="pc-score">
+          <div class="num" style="color:${color}">${score}/${total}</div>
+          <div class="lbl">${scoreLabel(score, total)}</div>
+        </div>
+        <button class="rm-card" onclick="event.stopPropagation();removePartner(${p.id})">✕</button>
+        <span class="pc-chv">${p.open?'▲':'▼'}</span>
+      </div>
+      ${p.open ? `
+      <div class="pc-body">
+        <div class="sh">Perustiedot</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="field-g"><label>Yrityksen nimi</label>
+              <input class="fi" type="text" value="${esc(p.name)}" placeholder="esim. Datavälitys Oy"
+                oninput="updateField(${p.id},'name',this.value)"></div>
+            <div class="field-g"><label>Toimiala</label>
+              <input class="fi" type="text" value="${esc(p.industry)}" placeholder="esim. Finanssipalvelut"
+                oninput="updateField(${p.id},'industry',this.value)"></div>
+          </div>
+          <div class="field-g">
+            <label>Miksi tämä partneri?</label>
+            <textarea class="fi" style="height:100%;min-height:96px" placeholder="Lyhyt perustelu..."
+              oninput="updateField(${p.id},'reason',this.value)">${esc(p.reason)}</textarea>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <div class="field-g" style="margin-bottom:8px"><label>Yhteistyön muoto</label>
+            <div id="collab-btns-${p.id}" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+              ${COLLAB_TYPES.map(t => {
+                const active = (p.collabtypes||[]).includes(t.id);
+                if (t.custom && !t.label) {
+                  return `<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;border:1.5px solid ${t.color};background:${t.color}22">
+                    <span style="width:7px;height:7px;border-radius:50%;background:${t.color};flex-shrink:0"></span>
+                    <input id="custom-label-${t.id}" type="text" value="${esc(t.label)}" placeholder="Oma valinta..."
+                      style="border:none;background:transparent;font-family:var(--f);font-size:12px;font-weight:700;color:${t.color};outline:none;width:90px"
+                      oninput="COLLAB_TYPES.find(x=>x.id==='${t.id}').label=this.value"
+                      onblur="if(!this.value.trim()){COLLAB_TYPES=COLLAB_TYPES.filter(x=>x.id!=='${t.id}');partners.forEach(p=>{if(p.collabtypes)p.collabtypes=p.collabtypes.filter(x=>x!=='${t.id}')});renderAll()}"
+                      onkeydown="if(event.key==='Enter'){this.blur()}">
+                  </span>`;
+                }
+                return `<span style="display:inline-flex;align-items:center;gap:3px;padding:4px 6px 4px 11px;border-radius:20px;border:1.5px solid ${active?t.color:'var(--bdr)'};background:${active?t.color+'22':'#fff'};transition:all 0.15s">
+                  <button onclick="event.stopPropagation();toggleCollabType(${p.id},'${t.id}')"
+                    style="display:inline-flex;align-items:center;gap:5px;background:none;border:none;color:${active?t.color:'var(--sub)'};font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;padding:0">
+                    <span style="width:7px;height:7px;border-radius:50%;background:${t.color};flex-shrink:0"></span>${esc(t.label)}
+                  </button>
+                  <button onclick="event.stopPropagation();removeGlobalCollabType(COLLAB_TYPES.findIndex(x=>x.id==='${t.id}'))" title="Poista muoto kokonaan"
+                    style="background:none;border:none;color:#bbb;cursor:pointer;font-size:10px;padding:0 2px;line-height:1;transition:color 0.15s"
+                    onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='#bbb'">✕</button>
+                </span>`;
+              }).join('')}
+              <button onclick="event.stopPropagation();addCustomCollabType(${p.id})"
+                style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;border:1.5px dashed var(--bdr);background:#fff;color:var(--sub);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s">
+                ＋ Oma valinta
+              </button>
+              <button onclick="event.stopPropagation();resetCollabTypes()" title="Palauta oletusmuodot"
+                style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;border:1.5px solid #e0e0e0;background:#fff;color:#aaa;font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s"
+                onmouseover="this.style.color='var(--sub)';this.style.borderColor='var(--bdr)'" onmouseout="this.style.color='#aaa';this.style.borderColor='#e0e0e0'">
+                ↺ Palauta oletukset
+              </button>
+            </div>
+          </div>
+          <input class="fi" type="text" value="${esc(p.collabdetail||'')}" placeholder="Tarkenna yhteistyön muotoa..."
+            oninput="updateField(${p.id},'collabdetail',this.value)">
+        </div>
+
+        <div class="field-g" style="margin-bottom:14px"><label>Jaettu arvo</label>
+          <textarea class="fi" style="min-height:60px" placeholder="Mitä kumpikin osapuoli hyötyy?"
+            oninput="updateField(${p.id},'sharedvalue',this.value)">${esc(p.sharedvalue)}</textarea>
+        </div>
+
+        <div class="sh">Kriteerit</div>
+        <p style="font-size:11px;color:var(--sub);margin-bottom:10px;line-height:1.5">Muokkaa kriteerit omaan kontekstiisi. Poista epäoleelliset ✕-napilla — hyvä partneri ei täytä kaikkia ruutuja, vaan ne jotka teille oikeasti merkitsevät.</p>
+        <div class="score-bar-wrap">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+            <span style="font-size:10px;color:var(--sub);font-weight:700">Pisteet: <span style="color:${color}">${score}/${total} · ${scoreLabel(score,total)}</span></span>
+          </div>
+          <div class="score-bar-track"><div class="score-bar-fill" style="width:${bar}%;background:${color}"></div></div>
+        </div>
+        <div class="crit-grid">${critHtml}
+          <span class="crit-item crit-add" onclick="event.stopPropagation();addCriterion()" style="cursor:pointer;border-style:dashed">
+            <span class="crit-dot" style="background:#c8d6c0"></span>
+            <span class="crit-label">＋ Lisää kriteeri</span>
+          </span>
+          <span onclick="event.stopPropagation();resetCriteria()"
+            style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;border:1.5px solid #e0e0e0;background:#fff;color:#aaa;font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s"
+            onmouseover="this.style.color='var(--sub)';this.style.borderColor='var(--bdr)'" onmouseout="this.style.color='#aaa';this.style.borderColor='#e0e0e0'">
+            ↺ Palauta oletukset
+          </span>
+        </div>
+
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderRanking() {
+  const wrap = ge('ranking-wrap');
+  if (!partners.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  const sorted = [...partners].sort((a,b) => pScore(b)-pScore(a));
+  ge('rank-body').innerHTML = sorted.map((p,i) => {
+    const cts = (p.collabtypes||[]).map(id => COLLAB_TYPES.find(t => t.id === id)).filter(Boolean);
+    const collabLabel = cts.map(t => t.label).join(', ');
+    const collabColor = cts[0]?.color || '#aaa';
+    return `
+    <tr class="${i===0?'rank-1':''}">
+      <td>${i+1}</td>
+      <td>${p.name ? esc(p.name) : '<span style="color:#aaa">-</span>'}</td>
+      <td>${p.industry ? esc(p.industry) : '-'}</td>
+      <td>${collabLabel ? `<span style="display:inline-flex;flex-direction:column;gap:2px"><span style="display:inline-flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:${collabColor};flex-shrink:0"></span><strong>${esc(collabLabel)}</strong></span>${p.collabdetail ? `<span style="font-size:11px;color:var(--sub)">${esc(p.collabdetail)}</span>` : ''}</span>` : '-'}</td>
+      <td><strong style="color:${scoreColor(pScore(p),criteria.length)}">${pScore(p)}/${criteria.length}</strong></td>
+      <td>
+        <div style="display:flex;gap:3px;flex-wrap:wrap">
+          ${criteria.map((_,ci) => `<div style="width:13px;height:13px;border-radius:3px;background:${p.criteria[ci]?'var(--g)':'#e0e8e0'}"></div>`).join('')}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderSummaryCards() {
+  renderDiversityMetrics();
+  renderCardsByStatus('nykyinen', 'cards-nykyiset', 'legend-nykyiset', 'sh-nykyiset');
+  renderCardsByStatus('harkinnassa', 'cards-harkinnassa', 'legend-harkinnassa', 'sh-harkinnassa');
+  renderCollabTypeManager();
+  renderRadar();
+  renderCritRadar();
+}
+
+function renderDiversityMetrics() {
+  const el = ge('diversity-metrics');
+  if (!el) return;
+
+  const nykyiset = partners.filter(p => p.status === 'nykyinen');
+  const harkinnassa = partners.filter(p => p.status === 'harkinnassa');
+  const industries = [...new Set(partners.map(p => p.industry).filter(Boolean))];
+  const collabTypes = [...new Set(partners.flatMap(p => p.collabtypes||[]).filter(Boolean))];
+  const totalTypes = COLLAB_TYPES.length;
+  const usedTypesCurrent = new Set(nykyiset.flatMap(p => p.collabtypes||[]).filter(Boolean));
+
+  el.innerHTML = `
+    <div class="metric-card">
+      <div class="metric-label">Kumppaneita yhteensä</div>
+      <div class="metric-value">${partners.length}</div>
+      <div class="metric-sub">${nykyiset.length} nykyistä · ${harkinnassa.length} harkinnassa</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Toimialojen kirjo</div>
+      <div class="metric-value">${industries.length}</div>
+      <div class="metric-sub">eri toimialaa</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Yhteistyömuotoja</div>
+      <div class="metric-value">${collabTypes.length}<span style="font-size:14px;color:var(--sub);font-weight:600"> / ${totalTypes}</span></div>
+      <div class="metric-sub">käytössä kaikista muodoista</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Nykyisen kattavuus</div>
+      <div class="metric-value">${usedTypesCurrent.size}<span style="font-size:14px;color:var(--sub);font-weight:600"> / ${totalTypes}</span></div>
+      <div class="metric-sub">muotoa nykyisessä verkostossa</div>
+    </div>
+  `;
+}
+
+function renderCardsByStatus(status, cardsElId, legendElId, headerElId) {
+  const el = ge(cardsElId);
+  const legend = ge(legendElId);
+  const header = ge(headerElId);
+  if (!el) return;
+
+  const filtered = partners.filter(p => (p.status || 'harkinnassa') === status);
+  const count = filtered.length;
+  const statusLabel = status === 'nykyinen' ? 'Nykyinen verkosto' : 'Harkinnassa';
+  if (header) header.innerHTML = `${statusLabel} <span style="font-weight:600;color:var(--sub);margin-left:6px">(${count})</span>`;
+
+  if (!count) {
+    if (legend) legend.innerHTML = '';
+    el.innerHTML = `<div style="padding:20px;background:#fafcfa;border:1.5px dashed var(--bdr);border-radius:10px;color:#aaa;font-size:13px;text-align:center;grid-column:1/-1">Ei vielä ${status === 'nykyinen' ? 'nykyisiä' : 'harkinnassa olevia'} partnereita</div>`;
+    return;
+  }
+
+  // Legenda
+  const usedTypes = [...new Set(filtered.flatMap(p => p.collabtypes||[]).filter(Boolean))];
+  if (legend) {
+    legend.innerHTML = usedTypes.map(tid => {
+      const ct = COLLAB_TYPES.find(t => t.id === tid);
+      if (!ct) return '';
+      return `<span style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1.5px solid var(--bdr);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;color:var(--tx)">
+        <span style="width:8px;height:8px;border-radius:50%;background:${ct.color};flex-shrink:0"></span>${esc(ct.label)}
+      </span>`;
+    }).join('');
+  }
+
+  const sorted = [...filtered].sort((a,b) => pScore(b)-pScore(a));
+  el.innerHTML = sorted.map(p => {
+    const score = pScore(p);
+    const total = criteria.length;
+    const col = scoreColor(score, total);
+    const bar = total ? (score/total*100).toFixed(0) : 0;
+    const pCts = (p.collabtypes||[]).map(id => COLLAB_TYPES.find(t => t.id === id)).filter(Boolean);
+    const collabColor = pCts[0]?.color || '#c8d6c0';
+    const collabLabel = pCts.map(t => t.label).join(', ');
+    return `
+      <div class="sum-card">
+        <div class="sum-card-stripe" style="background:${collabColor}"></div>
+        <div class="sum-card-body">
+          <div class="sum-card-name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            ${p.name ? esc(p.name) : '<span style="color:#aaa">Nimetön</span>'}
+          </div>
+          ${p.industry ? `<div class="sum-card-industry">${esc(p.industry)}</div>` : ''}
+          ${collabLabel ? `<div class="sum-card-collab"><span style="width:7px;height:7px;border-radius:50%;background:${collabColor};flex-shrink:0"></span>${esc(collabLabel)}</div>` : ''}
+          ${p.collabdetail ? `<div class="sum-card-detail">${esc(p.collabdetail)}</div>` : ''}
+          ${p.sharedvalue ? `<div class="sum-card-reason">${esc(p.sharedvalue)}</div>` : ''}
+          ${p.reason ? `<div class="sum-card-reason" style="color:var(--sub)">${esc(p.reason)}</div>` : ''}
+          <div class="sum-card-score">
+            <span class="sum-card-score-num" style="color:${col}">${score}/${total}</span>
+            <span class="sum-card-score-lbl">${scoreLabel(score,total)}</span>
+          </div>
+          <div class="sum-card-bar"><div class="sum-card-bar-fill" style="width:${bar}%;background:${col}"></div></div>
+          <div class="sum-card-dots">
+            ${criteria.map((_,ci) => `<div title="${esc(criteria[ci].label)}" style="width:13px;height:13px;border-radius:3px;background:${p.criteria[ci]?collabColor:'#e0e8e0'}"></div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// SVG-teksti kahdelle riville jos yli 28 merkkiä
+function svgLabel(text, x, y, anchor, color, fontSize) {
+  const fs = fontSize || 11;
+  // Katko vain jos yli 28 merkkiä
+  if (text.length <= 28) {
+    return `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle" font-family="Inter,sans-serif" font-size="${fs}" font-weight="700" fill="${color}">${esc(text)}</text>`;
+  }
+  // Etsi paras katkokohta noin puolivälistä
+  const mid = Math.floor(text.length / 2);
+  let splitAt = text.lastIndexOf(' ', mid);
+  if (splitAt < 3) splitAt = text.indexOf(' ', mid);
+  if (splitAt < 0) {
+    return `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle" font-family="Inter,sans-serif" font-size="${fs}" font-weight="700" fill="${color}">${esc(text)}</text>`;
+  }
+  const line1 = text.substring(0, splitAt);
+  const line2 = text.substring(splitAt + 1);
+  const dy = fs * 1.3;
+  return `<text text-anchor="${anchor}" font-family="Inter,sans-serif" font-size="${fs}" font-weight="700" fill="${color}">
+    <tspan x="${x}" y="${y - dy/2}">${esc(line1)}</tspan>
+    <tspan x="${x}" y="${y + dy/2}">${esc(line2)}</tspan>
+  </text>`;
+}
+
+function renderCollabTypeManager() {
+  const el = ge('collab-type-manager');
+  if (!el) return;
+  el.innerHTML = COLLAB_TYPES.map((t, i) => `
+    <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;border:1.5px solid ${t.color};background:${t.color}18">
+      <span style="width:7px;height:7px;border-radius:50%;background:${t.color};flex-shrink:0"></span>
+      <span style="font-size:12px;font-weight:700;color:${t.color}">${esc(t.label)}</span>
+      <button onclick="removeGlobalCollabType(${i})" title="Poista"
+        style="background:none;border:none;color:${t.color};cursor:pointer;font-size:12px;padding:0 0 0 3px;opacity:0.6;line-height:1"
+        onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">✕</button>
+    </span>`).join('');
+}
+
+function removeGlobalCollabType(idx) {
+  const removed = COLLAB_TYPES[idx];
+  COLLAB_TYPES.splice(idx, 1);
+  partners.forEach(p => {
+    if (p.collabtypes) p.collabtypes = p.collabtypes.filter(id => id !== removed.id);
+  });
+  renderAll();
+}
+
+function addGlobalCollabType() {
+  const id = 'custom_' + Date.now();
+  const colors = ['#4a7c59','#3a86c8','#8b5cf6','#e67e22','#c0392b','#e6ac00'];
+  const color = colors[COLLAB_TYPES.length % colors.length];
+  COLLAB_TYPES.push({ id, label: '', color, custom: true });
+  renderAll();
+  setTimeout(() => {
+    const input = document.getElementById(`custom-label-${id}`);
+    if (input) input.focus();
+  }, 50);
+}
+
+
+function renderCritRadar() {
+  const svg = ge('crit-radar-svg');
+  if (!svg) return;
+
+  if (!criteria.length) { svg.innerHTML = ''; return; }
+  const activeCriteria = criteria.map((c, i) => ({ c, i })).filter(x => x.c.label.trim());
+  if (!activeCriteria.length) { svg.innerHTML = ''; return; }
+
+  // Laske täyttymät per kriteeri per status
+  const counts = {};
+  activeCriteria.forEach(({ i }) => counts[i] = { nykyinen: 0, harkinnassa: 0 });
+  partners.forEach(p => {
+    const status = p.status || 'harkinnassa';
+    activeCriteria.forEach(({ i }) => {
+      if (p.criteria[i]) counts[i][status]++;
+    });
+  });
+
+  const maxCount = Math.max(
+    1,
+    ...activeCriteria.flatMap(({ i }) => [counts[i].nykyinen, counts[i].nykyinen + counts[i].harkinnassa])
+  );
+  const rings = Math.max(maxCount, 3);
+
+  const cx = 350, cy = 310, R = 170;
+  const n = activeCriteria.length;
+
+  const points = activeCriteria.map(({ c, i }, idx) => {
+    const angle = -Math.PI / 2 + (2 * Math.PI * idx) / n;
+    return { c, i, angle };
+  });
+
+  let out = '';
+
+  // Verkkorenkaat
+  for (let r = 1; r <= rings; r++) {
+    const ringR = (R * r) / rings;
+    const poly = points.map(p => `${cx + ringR * Math.cos(p.angle)},${cy + ringR * Math.sin(p.angle)}`).join(' ');
+    out += `<polygon points="${poly}" fill="none" stroke="#e0e8e0" stroke-width="1"/>`;
+  }
+
+  // Akseliviivat
+  points.forEach(p => {
+    out += `<line x1="${cx}" y1="${cy}" x2="${cx + R * Math.cos(p.angle)}" y2="${cy + R * Math.sin(p.angle)}" stroke="#e0e8e0" stroke-width="1"/>`;
+  });
+
+  // Asteikkomerkit
+  for (let r = 1; r <= rings; r++) {
+    const ringR = (R * r) / rings;
+    out += `<text x="${cx + 4}" y="${cy - ringR + 3}" font-family="Inter,sans-serif" font-size="9" fill="#aaa">${r}</text>`;
+  }
+
+  // Harkinnassa-alue
+  const hPoly = points.map(p => {
+    const val = counts[p.i].nykyinen + counts[p.i].harkinnassa;
+    const rr = (R * val) / rings;
+    return `${cx + rr * Math.cos(p.angle)},${cy + rr * Math.sin(p.angle)}`;
+  }).join(' ');
+  out += `<polygon points="${hPoly}" fill="rgba(230,172,0,0.18)" stroke="#b08000" stroke-width="2" stroke-dasharray="5,4"/>`;
+
+  // Nykyinen-alue
+  const nPoly = points.map(p => {
+    const val = counts[p.i].nykyinen;
+    const rr = (R * val) / rings;
+    return `${cx + rr * Math.cos(p.angle)},${cy + rr * Math.sin(p.angle)}`;
+  }).join(' ');
+  out += `<polygon points="${nPoly}" fill="rgba(74,124,89,0.30)" stroke="#2d6e40" stroke-width="2"/>`;
+
+  // Pisteet
+  points.forEach(p => {
+    const valH = counts[p.i].nykyinen + counts[p.i].harkinnassa;
+    const valN = counts[p.i].nykyinen;
+    if (valH > 0) {
+      const rr = (R * valH) / rings;
+      out += `<circle cx="${cx + rr * Math.cos(p.angle)}" cy="${cy + rr * Math.sin(p.angle)}" r="3.5" fill="#b08000"/>`;
+    }
+    if (valN > 0) {
+      const rr = (R * valN) / rings;
+      out += `<circle cx="${cx + rr * Math.cos(p.angle)}" cy="${cy + rr * Math.sin(p.angle)}" r="4" fill="#2d6e40"/>`;
+    }
+  });
+
+  // Otsikot
+  points.forEach(p => {
+    const labelR = R + 36;
+    const x = cx + labelR * Math.cos(p.angle);
+    const y = cy + labelR * Math.sin(p.angle);
+    let anchor = 'middle';
+    if (Math.cos(p.angle) > 0.3) anchor = 'start';
+    else if (Math.cos(p.angle) < -0.3) anchor = 'end';
+    out += `<circle cx="${cx + R * Math.cos(p.angle)}" cy="${cy + R * Math.sin(p.angle)}" r="3" fill="#4a7c59"/>`;
+    out += svgLabel(p.c.label, x, y, anchor, '#2d6e40');
+  });
+
+  svg.innerHTML = out;
+}
+
+
+function renderRadar() {
+  const svg = ge('radar-svg');
+  if (!svg) return;
+
+  const types = COLLAB_TYPES;
+  if (!types.length) { svg.innerHTML = ''; return; }
+
+  // Laske partnerimäärät per yhteistyötyyppi per status
+  const counts = {};
+  types.forEach(t => counts[t.id] = { nykyinen: 0, harkinnassa: 0 });
+  partners.forEach(p => {
+    const status = p.status || 'harkinnassa';
+    (p.collabtypes||[]).forEach(tid => {
+      if (counts[tid]) counts[tid][status]++;
+    });
+  });
+
+  // Maksimi mitta
+  const maxCount = Math.max(
+    1,
+    ...types.flatMap(t => [counts[t.id].nykyinen, counts[t.id].nykyinen + counts[t.id].harkinnassa])
+  );
+  const rings = Math.max(maxCount, 3);
+
+  const cx = 300, cy = 270, R = 165;
+  const n = types.length;
+
+  // Kulmapaikat
+  const points = types.map((t, i) => {
+    const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    return { type: t, angle };
+  });
+
+  let svgOut = '';
+
+  // Verkko: ympyrät
+  for (let r = 1; r <= rings; r++) {
+    const ringR = (R * r) / rings;
+    const polyPoints = points.map(p => {
+      const px = cx + ringR * Math.cos(p.angle);
+      const py = cy + ringR * Math.sin(p.angle);
+      return `${px},${py}`;
+    }).join(' ');
+    svgOut += `<polygon points="${polyPoints}" fill="none" stroke="#e0e8e0" stroke-width="1"/>`;
+  }
+
+  // Akseliviivat
+  points.forEach(p => {
+    const x = cx + R * Math.cos(p.angle);
+    const y = cy + R * Math.sin(p.angle);
+    svgOut += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e0e8e0" stroke-width="1"/>`;
+  });
+
+  // Asteikkomerkit
+  for (let r = 1; r <= rings; r++) {
+    const ringR = (R * r) / rings;
+    svgOut += `<text x="${cx + 4}" y="${cy - ringR + 3}" font-family="Inter,sans-serif" font-size="9" fill="#aaa">${r}</text>`;
+  }
+
+  // Harkinnassa-alue (nykyinen + harkinnassa yhteensä)
+  const harkinnassaPoints = points.map(p => {
+    const val = counts[p.type.id].nykyinen + counts[p.type.id].harkinnassa;
+    const ringR = (R * val) / rings;
+    return `${cx + ringR * Math.cos(p.angle)},${cy + ringR * Math.sin(p.angle)}`;
+  }).join(' ');
+  svgOut += `<polygon points="${harkinnassaPoints}" fill="rgba(230,172,0,0.18)" stroke="#b08000" stroke-width="2" stroke-dasharray="5,4"/>`;
+
+  // Nykyinen-alue
+  const nykyinenPoints = points.map(p => {
+    const val = counts[p.type.id].nykyinen;
+    const ringR = (R * val) / rings;
+    return `${cx + ringR * Math.cos(p.angle)},${cy + ringR * Math.sin(p.angle)}`;
+  }).join(' ');
+  svgOut += `<polygon points="${nykyinenPoints}" fill="rgba(74,124,89,0.30)" stroke="#2d6e40" stroke-width="2"/>`;
+
+  // Pisteet kulmissa: nykyinen ja harkinnassa
+  points.forEach(p => {
+    const valN = counts[p.type.id].nykyinen;
+    const valH = counts[p.type.id].nykyinen + counts[p.type.id].harkinnassa;
+    if (valH > 0) {
+      const rH = (R * valH) / rings;
+      const x = cx + rH * Math.cos(p.angle);
+      const y = cy + rH * Math.sin(p.angle);
+      svgOut += `<circle cx="${x}" cy="${y}" r="3.5" fill="#b08000"/>`;
+    }
+    if (valN > 0) {
+      const rN = (R * valN) / rings;
+      const x = cx + rN * Math.cos(p.angle);
+      const y = cy + rN * Math.sin(p.angle);
+      svgOut += `<circle cx="${x}" cy="${y}" r="4" fill="#2d6e40"/>`;
+    }
+  });
+
+  // Akselien otsikot
+  points.forEach(p => {
+    const labelR = R + 26;
+    const x = cx + labelR * Math.cos(p.angle);
+    const y = cy + labelR * Math.sin(p.angle);
+    let anchor = 'middle';
+    if (Math.cos(p.angle) > 0.3) anchor = 'start';
+    else if (Math.cos(p.angle) < -0.3) anchor = 'end';
+
+    svgOut += `<circle cx="${cx + R * Math.cos(p.angle)}" cy="${cy + R * Math.sin(p.angle)}" r="3" fill="${p.type.color}"/>`;
+    svgOut += svgLabel(p.type.label, x, y, anchor, p.type.color);
+  });
+
+  svg.innerHTML = svgOut;
+}
+
+
+
+
+function savePdf() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'mm', format:'a4' });
+  const page = document.getElementById('page-0') || document.querySelector('.outer');
+  html2canvas(page, { scale:2, useCORS:true }).then(canvas => {
+    const imgData = canvas.toDataURL('image/png');
+    const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+    const ratio = Math.min(pw/(canvas.width/2*0.264583), ph/(canvas.height/2*0.264583));
+    const w = (canvas.width/2*0.264583)*ratio, h = (canvas.height/2*0.264583)*ratio;
+    doc.addImage(imgData,'PNG',(pw-w)/2,0,w,h);
+    doc.save('partnerin-valinta.pdf');
+  });
+}
+
+renderAll();
+</script>
+</body>
+</html>

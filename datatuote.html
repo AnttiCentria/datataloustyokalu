@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Datatuotetyökalu</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f2 60%, #e0ece3 100%);
+      min-height: 100vh; padding: 32px 16px 48px; color: #1a2e1f;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    .header { margin-bottom: 24px; }
+    .header-sub { font-size: 11.6px; color: #4a7c59; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 4px; }
+    .header-title { font-size: 27.5px; font-weight: 800; color: #1a2e1f; }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+    .btn { background: #fff; color: #4a7c59; border: 1.5px solid #4a7c59; border-radius: 8px; padding: 8px 18px; font-size: 14.9px; font-weight: 700; cursor: pointer; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; transition: all 0.15s; }
+    .btn:hover { background: #f0f7f2; }
+    .btn.active, .btn.success { background: #4a7c59; color: #fff; }
+    .btn.danger { color: #c0392b; border-color: #c0392b; }
+    .btn.danger:hover { background: #fdf0ee; }
+    .progress-wrap { margin-bottom: 24px; }
+    .progress-label { font-size: 12.6px; font-weight: 700; color: #4a7c59; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+    .progress-track { background: #c8d6c0; border-radius: 99px; height: 6px; overflow: hidden; }
+    .progress-fill { background: #4a7c59; height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+    .step-nav { display: flex; align-items: center; gap: 0; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px; }
+    .step-nav-item { display: flex; align-items: center; flex-shrink: 0; }
+    .step-btn { background: #fff; border: 1.5px solid #c8d6c0; border-radius: 8px; padding: 7px 13px; font-size: 12.6px; font-weight: 700; cursor: pointer; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #777; transition: all 0.15s; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .step-btn:hover { background: #f0f7f2; border-color: #4a7c59; color: #2d4a35; }
+    .step-btn.active { background: #4a7c59; color: #fff; border-color: #4a7c59; }
+    .step-btn.done { border-color: #a8d060; color: #2d6e40; }
+    .step-btn.done .step-dot { background: #a8d060; }
+    .step-btn.active .step-dot { background: rgba(255,255,255,0.6); }
+    .step-dot { width: 7px; height: 7px; border-radius: 50%; background: #d0d0d0; flex-shrink: 0; }
+    .step-arrow { color: #b0c8b0; font-size: 16.1px; padding: 0 4px; flex-shrink: 0; }
+    .section-divider { display: flex; align-items: center; gap: 10px; margin: 4px 0 20px; }
+    .section-divider-label { font-size: 10.3px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; background: #2d6e40; border-radius: 4px; padding: 3px 10px; white-space: nowrap; }
+    .section-divider-line { flex: 1; height: 1px; background: #c8d6c0; }
+    .card { background: #fff; border-radius: 16px; padding: 28px 28px 24px; box-shadow: 0 2px 20px rgba(74,124,89,0.09); display: none; }
+    .card.visible { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .card-badge { display: inline-block; background: #4a7c59; color: #fff; font-size: 11.6px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 6px; padding: 4px 12px; margin-bottom: 10px; }
+    .card-badge.strategy { background: #2d6e40; }
+    .card-title { font-size: 20.7px; font-weight: 800; color: #1a2e1f; margin-bottom: 4px; }
+    .card-desc { font-size: 14.5px; color: #777; margin-bottom: 22px; line-height: 1.6; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 18px; }
+    .field:last-of-type { margin-bottom: 0; }
+    .field-label { font-size: 13.8px; font-weight: 700; color: #2d4a35; letter-spacing: 0.05em; text-transform: uppercase; }
+    .field-hint { font-size: 12.6px; color: #999; font-style: italic; }
+    input[type="text"], textarea { border: 1.5px solid #c8d6c0; border-radius: 10px; padding: 10px 13px; font-size: 15.5px; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #2d3a2e; background: #f7faf5; outline: none; width: 100%; line-height: 1.6; transition: border-color 0.2s, box-shadow 0.2s; }
+    textarea { resize: vertical; }
+    input:focus, textarea:focus { border-color: #4a7c59; box-shadow: 0 0 0 3px rgba(74,124,89,0.12); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    hr.divider { border: none; border-top: 1.5px solid #e8f0e8; margin: 22px 0; }
+    .sub-label { font-size: 12.6px; font-weight: 800; color: #4a7c59; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px; }
+    .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid #e8f0e8; }
+    .nav-btn { background: #4a7c59; color: #fff; border: none; border-radius: 8px; padding: 10px 22px; font-size: 14.9px; font-weight: 700; cursor: pointer; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; transition: background 0.15s; }
+    .nav-btn:hover { background: #3a6449; }
+    .nav-btn.sec { background: #fff; color: #4a7c59; border: 1.5px solid #4a7c59; }
+    .nav-btn.sec:hover { background: #f0f7f2; }
+    #previewArea { display: none; }
+    #previewArea.visible { display: block; }
+    .preview-wrap { background: #fff; border-radius: 16px; padding: 40px 44px; box-shadow: 0 4px 32px rgba(74,124,89,0.10); }
+    .preview-header { border-bottom: 2px solid #4a7c59; padding-bottom: 18px; margin-bottom: 24px; }
+    .preview-header-sub { font-size: 11.6px; color: #4a7c59; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 3px; }
+    .preview-header-title { font-size: 23px; font-weight: 800; color: #1a2e1f; }
+    .preview-header-name { font-size: 17.1px; color: #4a7c59; font-weight: 600; margin-top: 5px; }
+    .preview-badge { display: inline-block; background: #4a7c59; color: #fff; font-size: 10.3px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 5px; padding: 3px 10px; margin-bottom: 10px; margin-top: 20px; }
+    .preview-badge.strategy { background: #2d6e40; }
+    .preview-field-title { font-size: 12.6px; font-weight: 700; color: #2d4a35; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px; margin-top: 12px; }
+    .preview-content { background: #f7faf5; border: 1.5px solid #c8d6c0; border-radius: 8px; padding: 10px 13px; min-height: 38px; font-size: 14.9px; line-height: 1.65; color: #2d3a2e; white-space: pre-wrap; }
+    .preview-content.empty { color: #aaa; font-style: italic; }
+    .preview-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .preview-footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid #e0ece3; font-size: 11.6px; color: #888; display: flex; justify-content: space-between; }
+    .footer { text-align: center; font-size: 12.6px; color: #aaa; padding-top: 8px; margin-top: 24px; }
+    /* Sourcing table */
+    .src-table-header {
+      display: grid;
+      grid-template-columns: auto;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #f0f7f2;
+      border-radius: 0;
+      border: none;
+      border-bottom: 1.5px solid #c8d6c0;
+      margin-bottom: 0;
+    }
+    .src-table-header span {
+      font-size: 11.6px; font-weight: 800; color: #2d4a35;
+      letter-spacing: 0.07em; text-transform: uppercase;
+    }
+    .src-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1.8fr 1fr 1fr 1.6fr 28px;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1.5px solid #c8d6c0;
+      border-top: none;
+      background: #fff;
+      align-items: start;
+    }
+    .src-row:last-child { border-radius: 0 0 8px 8px; }
+    .src-row input, .src-row textarea {
+      border: 1.5px solid #c8d6c0; border-radius: 7px;
+      padding: 7px 9px; font-size: 14.5px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #2d3a2e;
+      background: #f7faf5; outline: none; width: 100%;
+      line-height: 1.5; transition: border-color 0.2s, box-shadow 0.2s;
+      resize: vertical; min-height: 90px; height: 90px;
+    }
+    .src-row input:focus, .src-row textarea:focus {
+      border-color: #4a7c59;
+      box-shadow: 0 0 0 2px rgba(74,124,89,0.12);
+    }
+    .src-row-delete {
+      background: #fafafa; border: 1.5px solid #e0e0e0; border-radius: 8px;
+      cursor: pointer; color: #bbb; font-size: 20.7px;
+      width: 100%; height: 100%; min-height: 48px;
+      line-height: 1; transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .src-row-delete:hover { color: #c0392b; background: #fdf0ee; border-color: #e8b4af; }
+    .add-row-btn {
+      margin-top: 10px;
+      background: #f0f7f2; color: #4a7c59;
+      border: 1.5px dashed #4a7c59; border-radius: 8px;
+      padding: 8px 18px; font-size: 13.8px; font-weight: 700;
+      cursor: pointer; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: all 0.15s; width: 100%;
+    }
+    .add-row-btn:hover { background: #e0f0e6; }
+
+    /* Preview source table */
+    .preview-src-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.8px; }
+    .preview-src-table th { background: #f0f7f2; color: #2d4a35; font-size: 11.6px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 7px 10px; text-align: left; border: 1px solid #c8d6c0; }
+    .preview-src-table td { padding: 8px 10px; border: 1px solid #c8d6c0; vertical-align: top; color: #2d3a2e; line-height: 1.5; }
+    .preview-src-table td.empty { color: #bbb; font-style: italic; }
+    .preview-src-table tr:nth-child(even) td { background: #fafcfa; }
+
+    @media (max-width: 620px) {
+      .two-col, .preview-two-col { grid-template-columns: 1fr; }
+      .preview-wrap { padding: 24px 16px; }
+      .src-table-header { display: none; }
+      .src-row { grid-template-columns: 1fr; }
+    }
+
+    /* Source type select */
+    .src-type-select {
+      border: 1.5px solid #c8d6c0; border-radius: 7px;
+      padding: 7px 9px; font-size: 14.5px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #2d3a2e;
+      background: #f7faf5; outline: none; width: 100%;
+      transition: border-color 0.2s; cursor: pointer;
+    }
+    .src-type-select:focus { border-color: #4a7c59; box-shadow: 0 0 0 2px rgba(74,124,89,0.12); }
+    .src-type-select option { background: #fff; }
+
+    /* Dynamic list rows */
+    .dyn-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+    .dyn-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      background: #f7faf5; border: 1.5px solid #c8d6c0;
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .dyn-row-num {
+      flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
+      background: #4a7c59; color: #fff; font-size: 11.6px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; margin-top: 6px;
+    }
+    .dyn-row textarea {
+      flex: 1; min-height: 40px; border: none; background: transparent;
+      resize: vertical; padding: 4px 6px;
+    }
+    .dyn-row textarea:focus { outline: none; background: #eef7ee; border-radius: 6px; }
+    .dyn-row-del {
+      flex-shrink: 0; background: none; border: none; cursor: pointer;
+      color: #ccc; font-size: 17.1px; padding: 4px 0 0; transition: color 0.15s;
+    }
+    .dyn-row-del:hover { color: #c0392b; }
+    .dyn-empty { font-size: 13.8px; color: #bbb; font-style: italic; padding: 6px 2px; }
+
+    /* Add dynamic button */
+    .add-dynamic-btn {
+      background: #f0f7f2; color: #4a7c59;
+      border: 1.5px solid #4a7c59; border-radius: 6px;
+      padding: 4px 12px; font-size: 12.6px; font-weight: 700;
+      cursor: pointer; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: all 0.15s; white-space: nowrap;
+    }
+    .add-dynamic-btn:hover { background: #4a7c59; color: #fff; }
+
+    /* ── Portfolio / Dashboard ──────────────────────────────── */
+    #portfolioArea { display: block; }
+    #portfolioArea.hidden { display: none; }
+    #appArea { display: none; }
+    #appArea.visible { display: block; }
+
+    .portfolio-header { margin-bottom: 28px; }
+    .portfolio-header-sub { font-size: 11.6px; color: #4a7c59; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 4px; }
+    .portfolio-header-title { font-size: 30px; font-weight: 800; color: #1a2e1f; margin-bottom: 6px; }
+    .portfolio-header-desc { font-size: 14.9px; color: #777; line-height: 1.6; max-width: 600px; }
+
+    .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+
+    .product-card {
+      background: #fff; border-radius: 14px; padding: 20px 20px 16px;
+      box-shadow: 0 2px 16px rgba(74,124,89,0.09);
+      border: 2px solid transparent;
+      cursor: pointer; transition: all 0.18s; position: relative;
+    }
+    .product-card:hover { border-color: #4a7c59; box-shadow: 0 4px 24px rgba(74,124,89,0.18); transform: translateY(-2px); }
+    .product-card.active-card { border-color: #4a7c59; background: #f7faf5; }
+
+    .product-card-badge {
+      display: inline-block; font-size: 10.3px; font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; border-radius: 5px; padding: 3px 9px;
+      margin-bottom: 10px; background: #e8f5e9; color: #2d6e40;
+    }
+    .product-card-name {
+      font-size: 17.1px; font-weight: 800; color: #1a2e1f; margin-bottom: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .product-card-name.empty { color: #bbb; font-style: italic; font-weight: 500; }
+    .product-card-challenge {
+      font-size: 13.8px; color: #777; line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      min-height: 36px;
+    }
+    .product-card-meta {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid #e8f0e8;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .product-card-progress { font-size: 11.6px; color: #4a7c59; font-weight: 700; }
+    .product-card-progress-track { background: #e0ece3; border-radius: 99px; height: 4px; margin-top: 4px; width: 100%; }
+    .product-card-progress-fill { background: #4a7c59; height: 100%; border-radius: 99px; transition: width 0.4s; }
+    .product-card-delete {
+      position: absolute; top: 12px; right: 12px;
+      background: none; border: none; cursor: pointer;
+      color: #ccc; font-size: 16.1px; padding: 2px 5px;
+      border-radius: 5px; transition: all 0.15s; line-height: 1;
+    }
+    .product-card-delete:hover { color: #c0392b; background: #fdf0ee; }
+
+    .add-product-card {
+      background: #f7faf5; border-radius: 14px; padding: 20px;
+      border: 2px dashed #a8d060; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; min-height: 130px; transition: all 0.18s; color: #4a7c59;
+    }
+    .add-product-card:hover { background: #eef7ee; border-color: #4a7c59; }
+    .add-product-icon { font-size: 32.2px; }
+    .add-product-label { font-size: 14.9px; font-weight: 700; }
+
+    .back-btn {
+      background: #fff; color: #4a7c59; border: 1.5px solid #4a7c59;
+      border-radius: 8px; padding: 8px 16px; font-size: 14.9px; font-weight: 700;
+      cursor: pointer; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .back-btn:hover { background: #f0f7f2; }
+
+    .app-top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px; gap: 12px; flex-wrap: wrap;
+    }
+    .app-top-bar-left { display: flex; align-items: center; gap: 12px; }
+    .current-product-label {
+      font-size: 13.8px; color: #4a7c59; font-weight: 700;
+      background: #e8f5e9; border-radius: 6px; padding: 4px 10px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px;
+    }
+
+
+    /* ── Column header controls ─────────────────────────── */
+    .src-table-header span.col-hdr {
+      display: flex; align-items: center; gap: 4px;
+      overflow: hidden; justify-content: flex-start;
+    }
+    .src-table-header span.col-hdr-label {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; min-width: 0;
+    }
+    .col-hide-btn {
+      flex-shrink: 0;
+      background: none; border: none; cursor: pointer;
+      color: rgba(45,74,53,0.35); font-size: 11.6px; font-weight: 700;
+      line-height: 1; padding: 0;
+      transition: color 0.15s;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .col-hide-btn:hover { color: #c0392b; }
+
+    .src-table-header span.col-add-hdr {
+      display: flex; align-items: flex-start; justify-content: center; padding-top: 2px;
+    }
+    .col-add-hdr-btn {
+      background: #4a7c59; color: #fff; border: none; cursor: pointer;
+      border-radius: 6px; width: 22px; height: 22px;
+      font-size: 16.1px; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s; flex-shrink: 0; align-self: flex-start;
+    }
+    .col-add-hdr-btn:hover { background: #2d6e40; }
+
+    /* New-col inline input that appears in header */
+    .col-new-input-wrap {
+      display: none; position: absolute; z-index: 100;
+      background: #fff; border: 1.5px solid #4a7c59; border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(74,124,89,0.18);
+      padding: 10px 12px; min-width: 200px;
+      flex-direction: column; gap: 8px;
+    }
+    .col-new-input-wrap.open { display: flex; }
+    .col-new-input-wrap input {
+      border: 1.5px solid #c8d6c0; border-radius: 7px;
+      padding: 7px 10px; font-size: 14.9px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #2d3a2e;
+      background: #f7faf5; outline: none; width: 100%;
+    }
+    .col-new-input-wrap input:focus { border-color: #4a7c59; }
+    .col-new-input-wrap-row { display: flex; gap: 6px; }
+    .col-new-confirm {
+      background: #4a7c59; color: #fff; border: none; border-radius: 7px;
+      padding: 6px 14px; font-size: 13.8px; font-weight: 700;
+      cursor: pointer; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; flex: 1;
+    }
+    .col-new-confirm:hover { background: #2d6e40; }
+    .col-new-cancel {
+      background: #fff; color: #999; border: 1.5px solid #d0d0d0; border-radius: 7px;
+      padding: 6px 10px; font-size: 13.8px; font-weight: 700;
+      cursor: pointer; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .col-new-cancel:hover { background: #fdf0ee; color: #c0392b; border-color: #c0392b; }
+
+    .col-hdr-label {
+      cursor: default;
+    }
+    .col-hdr-label:hover {
+      color: #2d6e40;
+    }
+    .col-rename-input {
+      font-size: 11.6px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
+      color: #2d4a35; background: #fff; border: 1.5px solid #4a7c59;
+      border-radius: 5px; padding: 1px 5px; outline: none;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; width: 100%; min-width: 40px;
+    }
+
+    .col-hdr[draggable="true"] { cursor: grab; position: relative; }
+    .col-resize-handle {
+      position: absolute; right: 0; top: 0; bottom: 0;
+      width: 6px; cursor: col-resize;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 2;
+    }
+    .col-resize-handle::after {
+      content: ''; display: block;
+      width: 2px; height: 12px;
+      background: rgba(74,124,89,0.25); border-radius: 2px;
+      transition: background 0.15s;
+    }
+    .col-resize-handle:hover::after,
+    .col-resize-handle.resizing::after { background: #4a7c59; }
+    .col-hdr.drag-over { background: rgba(74,124,89,0.18); border-radius: 6px; outline: 2px dashed #4a7c59; }
+    .col-hdr.dragging  { opacity: 0.4; }
+
+
+    /* Impact/Effort Matrix */
+    .ie-matrix-wrap {
+      margin-bottom: 18px;
+    }
+    .ie-matrix-label {
+      font-size: 12.6px; font-weight: 800; color: #2d4a35;
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .ie-matrix-container {
+      position: relative; width: 100%;
+      padding-bottom: 0;
+    }
+    .ie-matrix-svg-wrap {
+      position: relative; width: 100%; height: 280px;
+    }
+    .ie-matrix-svg {
+      width: 100%; height: 100%; display: block;
+    }
+    .ie-dot {
+      cursor: default; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+      transition: cx 0.4s, cy 0.4s, fill 0.3s;
+    }
+    .ie-readout {
+      display: flex; gap: 16px; margin-top: 8px; font-size: 12.6px; color: #555;
+      background: #f7faf5; border-radius: 8px; padding: 7px 12px;
+      border: 1px solid #e0ece3;
+    }
+    .ie-readout span { font-weight: 700; color: #2d6e40; }
+
+    /* Portfolio matrix */
+    .pm-legend {
+      display: flex; flex-direction: column; gap: 6px;
+      justify-content: center; min-width: 160px;
+    }
+    .pm-legend-item {
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer; padding: 3px 6px; border-radius: 6px;
+      transition: background 0.12s;
+    }
+    .pm-legend-item:hover { background: #f0f7f2; }
+    .pm-legend-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      flex-shrink: 0; border: 2px solid rgba(255,255,255,0.6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9.1px; font-weight: 800; color: #fff;
+    }
+    .pm-legend-name {
+      font-size: 13.8px; font-weight: 600; color: #2d3a2e;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 140px;
+    }
+    .portfolio-matrix-wrap {
+      background: #fff; border-radius: 16px; padding: 24px 28px 20px;
+      box-shadow: 0 2px 20px rgba(74,124,89,0.09); margin-bottom: 24px;
+    }
+    .portfolio-matrix-title {
+      font-size: 14.9px; font-weight: 800; color: #2d4a35;
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px;
+    }
+    .portfolio-matrix-svg { width: 100%; display: block; }
+    .pm-dot { cursor: pointer; transition: all 0.15s; }
+    .pm-dot:hover { filter: drop-shadow(0 3px 8px rgba(0,0,0,0.3)); }
+    .pm-dot-label { pointer-events: none; font-weight: 700; }
+
+    .type-tag {
+      background: #f0f7f2; color: #4a7c59; border: 1.5px solid #c8d6c0;
+      border-radius: 20px; padding: 3px 9px; font-size: 12.6px; font-weight: 700;
+      cursor: pointer; font-family: 'Inter', sans-serif; white-space: nowrap;
+      transition: all 0.15s; text-align: left;
+    }
+    .type-tag:hover { border-color: #4a7c59; background: #e4f2e8; }
+    .type-tag-on { background: #4a7c59; color: #fff; border-color: #4a7c59; }
+    .type-tag-on:hover { background: #3a6449; }
+
+    .src-row-extra {
+      display: block;
+      padding: 12px 14px; background: #f0f7f2;
+      border-bottom: 1px solid #d8e8d8;
+      border-radius: 8px 8px 0 0; overflow: hidden;
+    }
+    .src-row-extra input, .src-row-extra textarea {
+      border: 1.5px solid #c8d6c0; border-radius: 7px;
+      padding: 6px 9px; font-size: 13.8px;
+      font-family: 'Inter', sans-serif; color: #2d3a2e;
+      background: #fff; outline: none; width: 100%; resize: none;
+    }
+    .src-row-extra input:focus, .src-row-extra textarea:focus {
+      border-color: #4a7c59; box-shadow: 0 0 0 2px rgba(74,124,89,0.12);
+    }
+    .src-row-extra-label {
+      font-size: 10px; font-weight: 800; color: #2d4a35;
+      letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 4px;
+    }
+
+    .data-section {
+      border-radius: 12px; padding: 14px 16px 12px; margin-bottom: 14px;
+      border: 1.5px solid;
+    }
+    .data-section-internal { background: #f0f7f2; border-color: #c8d6c0; }
+    .data-section-external { background: #eef4fb; border-color: #b8cfe0; }
+    .data-section-open     { background: #f5f0fb; border-color: #d4c5ed; }
+    .data-section-header {
+      font-size: 12.4px; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .data-section-internal .data-section-header { color: #2d6e40; }
+    .data-section-external .data-section-header { color: #185fa5; }
+    .data-section-open     .data-section-header { color: #6b3fa0; }
+    .data-section-internal .src-table-header { background: #e4f2e8; border-color: #b0cdb8; }
+    .data-section-external .src-table-header { background: #ddeaf7; border-color: #a8c4df; }
+    .data-section-open     .src-table-header { background: #ece5f7; border-color: #c5b3e5; }
+    .data-section-internal .src-table-header span { color: #2d6e40; }
+    .data-section-external .src-table-header span { color: #185fa5; }
+    .data-section-open     .src-table-header span { color: #6b3fa0; }
+    .data-section-internal .src-row-wrap { border-color: #b0cdb8; }
+    .data-section-external .src-row-wrap { border-color: #a8c4df; }
+    .data-section-open     .src-row-wrap { border-color: #c5b3e5; }
+    .data-section-internal .src-row-wrap { border-top-color: #5a9e72; }
+    .data-section-external .src-row-wrap { border-top-color: #3a82c4; }
+    .data-section-open     .src-row-wrap { border-top-color: #8b5cc4; }
+    .data-section-internal .src-row-extra { background: #e4f2e8; border-bottom-color: #b0cdb8; }
+    .data-section-external .src-row-extra { background: #ddeaf7; border-bottom-color: #a8c4df; }
+    .data-section-open     .src-row-extra { background: #ece5f7; border-bottom-color: #c5b3e5; }
+    .data-add-internal { border-color: #b0cdb8 !important; color: #2d6e40 !important; }
+    .data-add-external { border-color: #a8c4df !important; color: #185fa5 !important; background: #f0f6fc !important; }
+    .data-add-open     { border-color: #c5b3e5 !important; color: #6b3fa0 !important; background: #f5f0fb !important; }
+
+    .example-banner {
+      background: #f0f7f2; border: 1.5px solid #c8d6c0; border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 22px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .example-banner-header {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .example-banner-title {
+      font-size: 12px; font-weight: 800; color: #2d4a35;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .example-banner-close {
+      background: none; border: none; cursor: pointer;
+      color: #aaa; font-size: 16px; line-height: 1; padding: 0 2px;
+      font-family: 'Inter', sans-serif;
+    }
+    .example-banner-close:hover { color: #555; }
+    .example-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px;
+    }
+    .example-card {
+      background: #fff; border: 1.5px solid #c8d6c0; border-radius: 9px;
+      padding: 11px 13px; cursor: pointer; transition: all 0.15s; text-align: left;
+    }
+    .example-card:hover { border-color: #4a7c59; background: #f7faf5; transform: translateY(-1px); box-shadow: 0 3px 10px rgba(74,124,89,0.1); }
+    .example-card.active { border-color: #4a7c59; background: #e8f5e9; }
+    .example-card.active .example-card-title { color: #2d6e40; }
+    .example-card-clear { border-color: #e0c8c8 !important; }
+    .example-card-clear:hover { border-color: #c0392b !important; background: #fdf0ee !important; }
+    .example-card-clear .example-card-title { color: #c0392b !important; }
+    .example-card-title { font-size: 12.9px; font-weight: 700; color: #1a2e1f; margin-bottom: 3px; }
+    .example-card-desc { font-size: 11.2px; color: #888; line-height: 1.4; }
+
+    /* Star rating expand panel */
+    .src-row-wrap { border: 1.5px solid #b0c4b0; border-top: 2px solid #8aaa8a; background: #fff; margin-top: 8px; border-radius: 8px; box-shadow: 0 2px 6px rgba(74,124,89,0.08); }
+    .src-row { border: none !important; border-radius: 8px 8px 0 0 !important; }
+
+    .src-rating-panel {
+      display: block; padding: 14px 16px 12px;
+      background: #f7faf5; border-top: 2px solid #8aaa8a;
+      grid-column: 1 / -1;
+    }
+    .src-rating-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px;
+    }
+    .src-rating-item { display: flex; flex-direction: column; gap: 3px; }
+    .src-rating-label { font-size: 12.6px; font-weight: 800; color: #2d4a35; letter-spacing: 0.04em; text-transform: uppercase; }
+    .src-rating-desc { font-size: 11.6px; color: #aaa; line-height: 1.4; margin-bottom: 2px; }
+    .src-stars { display: flex; gap: 3px; }
+    .src-star {
+      font-size: 20.7px; cursor: pointer; color: #d0d0d0;
+      transition: color 0.1s, transform 0.1s; line-height: 1;
+      user-select: none;
+    }
+    .src-star.on { color: #f0b429; }
+    .src-star:hover { transform: scale(1.2); }
+
+    .src-expand-btn {
+      background: #f0f7f2; border: 1.5px solid #c8d6c0; cursor: pointer;
+      color: #4a7c59; font-size: 12.6px; font-weight: 700;
+      padding: 4px 8px; transition: all 0.15s; white-space: nowrap; border-radius: 6px;
+      font-family: 'Inter', sans-serif; display: flex; align-items: center; gap: 4px;
+    }
+    .src-expand-btn:hover { background: #4a7c59; color: #fff; border-color: #4a7c59; }
+    .src-expand-btn.open { background: #4a7c59; color: #fff; border-color: #4a7c59; }
+    .src-row-avg {
+      display: inline-block; font-size: 11.6px; font-weight: 800;
+      color: #fff; background: #4a7c59; border-radius: 10px;
+      padding: 1px 6px; margin-left: 4px; vertical-align: middle;
+    }
+    .src-row-avg.empty { background: #d0d0d0; }
+
+    /* Network table */
+    .net-table-header {
+      display: grid; grid-template-columns: 1.2fr 1.2fr 1.2fr 1.2fr 28px;
+      gap: 8px; padding: 6px 10px;
+      background: #f0f7f2; border-radius: 8px 8px 0 0;
+      border: 1.5px solid #c8d6c0; border-bottom: none;
+    }
+    .net-table-header span {
+      font-size: 11.6px; font-weight: 800; color: #2d4a35;
+      letter-spacing: 0.07em; text-transform: uppercase;
+    }
+    .net-row {
+      display: grid; grid-template-columns: 1.2fr 1.2fr 1.2fr 1.2fr 28px;
+      gap: 8px; padding: 8px 10px;
+      border: 1.5px solid #c8d6c0; border-top: none;
+      background: #fff; align-items: start;
+    }
+    .net-row:last-child { border-radius: 0 0 8px 8px; }
+    .net-row textarea {
+      border: 1.5px solid #c8d6c0; border-radius: 7px;
+      padding: 7px 9px; font-size: 14.5px;
+      font-family: 'Inter', sans-serif; color: #2d3a2e;
+      background: #f7faf5; outline: none; width: 100%;
+      line-height: 1.5; resize: vertical; min-height: 60px; height: 60px;
+    }
+    .net-row textarea:focus { border-color: #4a7c59; box-shadow: 0 0 0 2px rgba(74,124,89,0.12); }
+    .net-row-delete {
+      background: #fafafa; border: 1.5px solid #c8d6c0; border-radius: 8px;
+      cursor: pointer; color: #ccc; font-size: 20.7px;
+      width: 100%; height: 100%; min-height: 60px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .net-row-delete:hover { color: #c0392b; background: #fdf0ee; border-color: #e8b4af; }
+
+    /* Print PDF */
+    @media print {
+      body { background: #fff !important; padding: 0 !important; }
+      .toolbar, .progress-wrap, .step-nav, #editArea, .footer,
+      .nav-btn, .nav-row { display: none !important; }
+      #previewArea { display: block !important; }
+      .preview-wrap { box-shadow: none !important; padding: 20px 24px !important; }
+      .preview-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .preview-src-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .preview-field-title, .preview-header-sub { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  
+  <div id="portfolioArea">
+    <div class="portfolio-header">
+      <div class="portfolio-header-sub">Sisäinen työkalu</div>
+      <div class="portfolio-header-title">Tuoteportfolio</div>
+      <div class="portfolio-header-desc">Hallinnoi datatuotteita. Klikkaa tuotetta muokataksesi tai lisää uusi.</div>
+    </div>
+    <div class="portfolio-grid" id="portfolioGrid"></div>
+
+    <div class="portfolio-matrix-wrap" id="portfolioMatrixWrap" style="display:none;">
+      <div class="portfolio-matrix-title">Prioriteettimatriisi, kaikki datatuotteet</div>
+      <div style="display:flex; gap:20px; align-items:center;">
+      <svg class="portfolio-matrix-svg" id="portfolioMatrix" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg">
+        <!-- Quadrant backgrounds -->
+        <rect x="70" y="10" width="200" height="130" fill="#e8f5e9" rx="6"/>
+        <rect x="270" y="10" width="200" height="130" fill="#fff8e1" rx="6"/>
+        <rect x="70" y="140" width="200" height="130" fill="#efefef" rx="6"/>
+        <rect x="270" y="140" width="200" height="130" fill="#fdecea" rx="6"/>
+        <!-- Quadrant labels -->
+        <text x="170" y="32" text-anchor="middle" font-size="13" font-weight="800" fill="#1a4a28">korkea arvo · vähän vaivaa</text>
+        <text x="370" y="32" text-anchor="middle" font-size="13" font-weight="800" fill="#7a5500">korkea arvo · paljon vaivaa</text>
+        <text x="170" y="162" text-anchor="middle" font-size="13" font-weight="800" fill="#333">matala arvo · vähän vaivaa</text>
+        <text x="370" y="162" text-anchor="middle" font-size="13" font-weight="800" fill="#8b1a1a">matala arvo · paljon vaivaa</text>
+        <!-- Axes -->
+        <line x1="70" y1="10" x2="70" y2="270" stroke="#999" stroke-width="1.5"/>
+        <line x1="70" y1="270" x2="470" y2="270" stroke="#999" stroke-width="1.5"/>
+        <line x1="70" y1="140" x2="470" y2="140" stroke="#aaa" stroke-width="1" stroke-dasharray="5,3"/>
+        <line x1="270" y1="10" x2="270" y2="270" stroke="#aaa" stroke-width="1" stroke-dasharray="5,3"/>
+        <!-- Axis labels -->
+        <text x="270" y="287" text-anchor="middle" font-size="12" font-weight="600" fill="#444" font-family="Inter, sans-serif">Vähän vaivaa ←————→ Paljon vaivaa</text>
+        <text x="25" y="140" text-anchor="middle" font-size="12" font-weight="600" fill="#444" transform="rotate(-90,25,140)">Matala arvo ←——→ Korkea arvo</text>
+        <!-- Dots injected by JS -->
+        <g id="portfolioMatrixDots"></g>
+      </svg>
+      <div class="pm-legend" id="portfolioMatrixLegend"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="appArea" style="display:none;">
+
+    <div class="app-top-bar">
+      <div class="app-top-bar-left">
+        <button class="back-btn" onclick="goToPortfolio()">← Portfolio</button>
+        <span class="current-product-label" id="currentProductLabel">Nimetön tuote</span>
+      </div>
+
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">Täyttöaste: <span id="progressPct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+  
+  <div class="step-nav" id="stepNav">
+    <div class="step-nav-item">
+      <button class="step-btn active" id="nav-usecase" onclick="goTo('usecase')"><span class="step-dot"></span>1. Käyttötapaus</button>
+    </div>
+    <div class="step-nav-item"><span class="step-arrow">›</span></div>
+    <div class="step-nav-item">
+      <button class="step-btn" id="nav-offering" onclick="goTo('offering')"><span class="step-dot"></span>2. Datatuote</button>
+    </div>
+
+  </div>
+
+  <div id="editArea">
+
+    
+    <div class="card visible" id="card-usecase">
+      <div class="example-banner" id="exampleBanner">
+        <div class="example-banner-header">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="example-banner-title">Esimerkkipohjat</span>
+          </div>
+          <button class="example-banner-close" onclick="document.getElementById('exampleBanner').style.display='none'" title="Sulje">✕</button>
+        </div>
+        <div class="example-cards">
+          <button class="example-card" id="ex-kavijat" onclick="loadExample('kavijat')">
+            <div class="example-card-title">Kävijälaskuri</div>
+            <div class="example-card-desc">Myymälän ruuhkahuippujen tunnistaminen</div>
+          </button>
+          <button class="example-card" id="ex-laskut" onclick="loadExample('laskut')">
+            <div class="example-card-title">Laskujen maksuennuste</div>
+            <div class="example-card-desc">Kassavirran ennakointi laskutusdatasta</div>
+          </button>
+          <button class="example-card" id="ex-palautukset" onclick="loadExample('palautukset')">
+            <div class="example-card-title">Tuotepalautusten analyysi</div>
+            <div class="example-card-desc">Miksi tuotteita palautetaan ja mitä tehdä</div>
+          </button>
+          <button class="example-card" id="ex-saa" onclick="loadExample('saa')">
+            <div class="example-card-title">Sää ja myynti</div>
+            <div class="example-card-desc">Sään vaikutus kysyntään ja varastoon</div>
+          </button>
+
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 20px;">
+        <div class="section-divider" style="margin:0;flex:1;"><span class="section-divider-label">Liiketoiminnallinen perustelu</span><div class="section-divider-line"></div></div>
+        <button onclick="clearProduct()" style="background:#fdf0ee;border:1.5px solid #e8b4af;cursor:pointer;font-size:11.5px;font-weight:700;color:#c0392b;font-family:'Inter',sans-serif;padding:4px 12px;border-radius:7px;flex-shrink:0;margin-left:12px;">Tyhjää kentät</button>
+      </div>
+            <div class="card-title">Käyttötapauksen kuvaus</div>
+      <div class="card-desc">Määritellään liiketoiminnallinen tarve ennen teknistä toteutusta. Tämä on koko datatuotteen perustelu. Datatuotteen tulee tukea liiketoimintastrategiaa. Ilman selkeää liiketoiminnallista tavoitetta ei synny arvoa.</div>
+
+<div class="field">
+        <label class="field-label">Nimi / Käyttötapaus</label>
+        <input type="text" id="uc_title" placeholder="esimerkki: Asiakaspoistuman ennustaminen" oninput="updateProgress()" />
+      </div>
+      <div class="field">
+        <label class="field-label">Ratkaistava ongelma</label>
+        <div class="field-hint">Minkä ongelman tai tarpeen tämä ratkaisee?</div>
+        <textarea id="uc_challenge" rows="4" placeholder="esimerkki: Myyntitiimi ei tiedä mihin asiakkaisiin kannattaa panostaa, koska poistumariski ei ole näkyvissä." oninput="updateProgress()"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label">Arvo</label>
+        <div class="field-hint">Mitä liiketoiminnallista arvoa tämä tuottaa?</div>
+        <textarea id="uc_outcome" rows="3" placeholder="esimerkki: Myyntitiimi pystyy kohdistamaan resurssit oikein ja poistuma vähenee 15%." oninput="updateProgress()"></textarea>
+      </div>
+
+
+
+
+      <div class="sub-label" style="color:#2d6e40; margin-top:4px;">Verkostoyhteistyö</div>
+      <div class="net-table-header">
+        <span>Kumppani</span>
+        <span>Yhteistyön muoto</span>
+        <span>Jaettu arvo</span>
+        <span>Sopimukset</span>
+        <span></span>
+      </div>
+      <div id="netRows"></div>
+      <button class="add-row-btn" style="margin-top:0;" onclick="addNetRow()">+ Lisää kumppani</button>
+      <hr class="divider" />
+      <div class="section-divider"><span class="section-divider-label">Data</span><div class="section-divider-line"></div></div>
+      <div class="card-desc" style="margin-bottom:14px;">Lisää datakortti jokaista datalähdettä kohden. Ketju on yhtä vahva kuin sen heikoin lenkki.</div>
+
+      <!-- SISÄINEN -->
+      <div class="data-section data-section-internal">
+        <div class="data-section-header">Sisäinen data</div>
+        <div id="srcRows-internal"></div>
+        <button class="add-row-btn data-add-internal" style="margin-top:0;" onclick="addSrcRow('internal')">+ Lisää sisäinen datakortti</button>
+      </div>
+
+      <!-- ULKOINEN -->
+      <div class="data-section data-section-external">
+        <div class="data-section-header">Ulkoinen data</div>
+        <div id="srcRows-external"></div>
+        <button class="add-row-btn data-add-external" style="margin-top:0;" onclick="addSrcRow('external')">+ Lisää ulkoinen datakortti</button>
+      </div>
+
+      <!-- AVOIN DATA -->
+      <div class="data-section data-section-open">
+        <div class="data-section-header">Avoin data</div>
+        <div id="srcRows-open"></div>
+        <button class="add-row-btn data-add-open" style="margin-top:0;" onclick="addSrcRow('open')">+ Lisää avoin datakortti</button>
+      </div>
+
+      <div class="ie-matrix-wrap">
+        <div class="ie-matrix-label">Tuotteen prioriteettimatriisi <span style="font-weight:400;color:#aaa;font-size:10px;text-transform:none;letter-spacing:0;">lasketaan datalähdearvioista</span></div>
+        <div style="display:grid; grid-template-columns:1fr 220px; gap:20px; align-items:start;">
+          <div>
+            <div class="ie-matrix-svg-wrap">
+              <svg class="ie-matrix-svg" id="ieMatrix" viewBox="0 0 420 310" xmlns="http://www.w3.org/2000/svg">
+                <rect x="60" y="10" width="165" height="135" fill="#e8f5e9" rx="6"/>
+                <rect x="225" y="10" width="165" height="135" fill="#fff8e1" rx="6"/>
+                <rect x="60" y="145" width="165" height="135" fill="#efefef" rx="6"/>
+                <rect x="225" y="145" width="165" height="135" fill="#fdecea" rx="6"/>
+                <text x="143" y="36" text-anchor="middle" font-size="14" font-weight="800" fill="#1a4a28" font-family="Inter, sans-serif">korkea arvo</text>
+                <text x="143" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#1a4a28" font-family="Inter, sans-serif">vähän vaivaa</text>
+                <text x="308" y="36" text-anchor="middle" font-size="14" font-weight="800" fill="#7a5500" font-family="Inter, sans-serif">korkea arvo</text>
+                <text x="308" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#7a5500" font-family="Inter, sans-serif">paljon vaivaa</text>
+                <text x="143" y="171" text-anchor="middle" font-size="14" font-weight="800" fill="#333" font-family="Inter, sans-serif">matala arvo</text>
+                <text x="143" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#333" font-family="Inter, sans-serif">vähän vaivaa</text>
+                <text x="308" y="171" text-anchor="middle" font-size="14" font-weight="800" fill="#8b1a1a" font-family="Inter, sans-serif">matala arvo</text>
+                <text x="308" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#8b1a1a" font-family="Inter, sans-serif">paljon vaivaa</text>
+                <line x1="60" y1="10" x2="60" y2="280" stroke="#999" stroke-width="1.5"/>
+                <line x1="60" y1="280" x2="390" y2="280" stroke="#999" stroke-width="1.5"/>
+                <line x1="60" y1="145" x2="390" y2="145" stroke="#aaa" stroke-width="1" stroke-dasharray="5,3"/>
+                <line x1="225" y1="10" x2="225" y2="280" stroke="#aaa" stroke-width="1" stroke-dasharray="5,3"/>
+                <text x="225" y="297" text-anchor="middle" font-size="12" font-weight="600" fill="#444" font-family="Inter, sans-serif">Vähän vaivaa ←————→ Paljon vaivaa</text>
+                <text x="22" y="145" text-anchor="middle" font-size="12" font-weight="600" fill="#444" font-family="Inter, sans-serif" transform="rotate(-90,22,145)">Matala arvo ←——→ Korkea arvo</text>
+                <circle id="ieDot" class="ie-dot" cx="143" cy="77" r="14" fill="#4a7c59" stroke="#fff" stroke-width="2.5"/>
+              </svg>
+            </div>
+          </div>
+          <div style="padding-top:4px;">
+            <div style="font-size:11px;font-weight:800;color:#2d4a35;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:10px;">Miten arvioida?</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="font-size:12px;color:#444;line-height:1.55;">
+                <span style="font-weight:700;color:#1a4a28;">Arvo</span>: kuinka suuri liiketoimintahyöty, kuinka moni hyötyy, onko strategisesti tärkeä?
+              </div>
+              <div style="font-size:12px;color:#444;line-height:1.55;">
+                <span style="font-weight:700;color:#7a5500;">Vaiva</span>: kuinka paljon kehitystyötä vaatii, miten monimutkainen teknisesti, onko riippuvuuksia?
+              </div>
+              <div style="border-top:1px solid #e8f0e8;padding-top:10px;font-size:11px;color:#888;line-height:1.6;">
+                Arvioi suhteessa muihin datatuotteisiin. Ei tarvitse olla tarkka, suunta riittää.
+              </div>
+            </div>
+          </div>
+        </div>
+        <input type="hidden" id="ie_x" value="143" />
+        <input type="hidden" id="ie_y" value="77" />
+      </div>
+
+
+
+
+      <div class="nav-row">
+        <span></span>
+        <button class="nav-btn" onclick="goTo('offering')">Seuraava: Datatuote →</button>
+      </div>
+    </div>
+
+    <div class="card" id="card-sourcing" style="display:none;"></div>
+
+    
+    <div class="card" id="card-offering">
+      <div class="card-badge">Vaihe 2 · Datatuote</div>
+      <div class="card-title">Datatuote</div>
+      <div class="card-desc">Tuote asetetaan saataville sisäiseen käyttöön tai ulkoiseen käyttöön.</div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start;">
+        <div>
+          <div class="ie-matrix-label" style="margin-bottom:8px;">Tuotteen prioriteettimatriisi <span style="font-weight:400;color:#aaa;font-size:10px;text-transform:none;letter-spacing:0;">lasketaan datalähdearvioista</span></div>
+          <div class="ie-matrix-svg-wrap">
+            <svg class="ie-matrix-svg" id="ieMatrix2" viewBox="0 0 420 310" xmlns="http://www.w3.org/2000/svg">
+              <rect x="60" y="10" width="165" height="135" fill="#e8f5e9" rx="6"/>
+              <rect x="225" y="10" width="165" height="135" fill="#fff8e1" rx="6"/>
+              <rect x="60" y="145" width="165" height="135" fill="#efefef" rx="6"/>
+              <rect x="225" y="145" width="165" height="135" fill="#fdecea" rx="6"/>
+              <text x="143" y="36" text-anchor="middle" font-size="14" font-weight="800" fill="#1a4a28" font-family="Inter, sans-serif">korkea arvo</text>
+              <text x="143" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#1a4a28" font-family="Inter, sans-serif">vähän vaivaa</text>
+              <text x="308" y="36" text-anchor="middle" font-size="14" font-weight="800" fill="#7a5500" font-family="Inter, sans-serif">korkea arvo</text>
+              <text x="308" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#7a5500" font-family="Inter, sans-serif">paljon vaivaa</text>
+              <text x="143" y="171" text-anchor="middle" font-size="14" font-weight="800" fill="#333" font-family="Inter, sans-serif">matala arvo</text>
+              <text x="143" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#333" font-family="Inter, sans-serif">vähän vaivaa</text>
+              <text x="308" y="171" text-anchor="middle" font-size="14" font-weight="800" fill="#8b1a1a" font-family="Inter, sans-serif">matala arvo</text>
+              <text x="308" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#8b1a1a" font-family="Inter, sans-serif">paljon vaivaa</text>
+              <line x1="60" y1="10" x2="60" y2="280" stroke="#999" stroke-width="1.5"/>
+              <line x1="60" y1="280" x2="390" y2="280" stroke="#999" stroke-width="1.5"/>
+              <line x1="60" y1="145" x2="390" y2="145" stroke="#aaa" stroke-width="1" stroke-dasharray="5,3"/>
+              <line x1="225" y1="10" x2="225" y2="280" stroke="#aaa" stroke-width="1" stroke-dasharray="5,3"/>
+              <text x="225" y="297" text-anchor="middle" font-size="12" font-weight="600" fill="#444" font-family="Inter, sans-serif">Vähän vaivaa ←————→ Paljon vaivaa</text>
+              <text x="22" y="145" text-anchor="middle" font-size="12" font-weight="600" fill="#444" font-family="Inter, sans-serif" transform="rotate(-90,22,145)">Matala arvo ←——→ Korkea arvo</text>
+              <circle id="ieDot2" cx="143" cy="77" r="14" fill="#4a7c59" stroke="#fff" stroke-width="2.5" style="cursor:default; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.2)); transition: cx 0.4s, cy 0.4s, fill 0.3s;"/>
+            </svg>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label">Tuotteen nimi, kuvaus ja toteutus</label>
+            <textarea id="dev_desc" rows="8" placeholder="esimerkki: Asiakaspoistuman ennustuspalvelu. ML-malli joka tunnistaa riskiasiakkaat 30 päivää etukäteen. Toteutettu Python-APIna, integroitu CRM-järjestelmään." oninput="updateProgress()" style="height:310px; min-height:310px; resize:none;"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider" />
+      <div class="field">
+        <label class="field-label">Laatukriteerit</label>
+        <input type="text" id="dev_sla" placeholder="esimerkki: 99,5 % saatavuus, max 1 h viive" oninput="updateProgress()" />
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label class="field-label">Sidosryhmät</label>
+          <textarea id="uc_stakeholders" rows="2" placeholder="esimerkki: Myyntijohtaja, asiakaspalvelutiimi, data engineering" oninput="updateProgress()"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Vaikuttavuusmittarit</label>
+          <textarea id="uc_metrics" rows="2" placeholder="esimerkki: Poistuma -15%, asiakaspysyvyys +10%, myyntitiimin ajansäästö 5h/viikko" oninput="updateProgress()"></textarea>
+        </div>
+      </div>
+      <hr class="divider" />
+      <div style="display:grid; grid-template-columns:1fr 3px 1fr; gap:0; align-items:stretch;">
+        
+        <div style="background:#f0f7f2; border-radius:12px 0 0 12px; padding:18px 20px; border:1.5px solid #c8d6c0; border-right:none;">
+          <div class="sub-label" style="color:#2d6e40;">Sisäinen käyttö</div>
+          <div class="field">
+            <label class="field-label">Sisäiset käyttäjät / tiimit</label>
+            <textarea id="off_int_users" rows="2" placeholder="Ketkä organisaation sisällä käyttävät tätä?" oninput="updateProgress()"></textarea>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label">Sisäinen arvolupaus</label>
+            <textarea id="off_int_value" rows="2" placeholder="Miten tuote hyödyttää sisäisiä käyttäjiä?" oninput="updateProgress()"></textarea>
+          </div>
+        </div>
+        
+        <div style="background: linear-gradient(to bottom, #c8d6c0, #4a7c59, #c8d6c0); width:3px; flex-shrink:0;"></div>
+        
+        <div style="background:#eef4fb; border-radius:0 12px 12px 0; padding:18px 20px; border:1.5px solid #b8cfe0; border-left:none;">
+          <div class="sub-label" style="color:#2471a3;">Ulkoinen käyttö</div>
+          <div class="field">
+            <label class="field-label">Ulkoiset asiakkaat / kumppanit</label>
+            <textarea id="off_ext_users" rows="2" placeholder="Kenelle tuotetta tarjotaan ulkoisesti?" oninput="updateProgress()"></textarea>
+          </div>
+          <div class="field">
+            <label class="field-label">Ulkoinen arvolupaus</label>
+            <textarea id="off_ext_value" rows="2" placeholder="Miten tuote hyödyttää ulkoisia asiakkaita tai kumppaneita?" oninput="updateProgress()"></textarea>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label">Hinnoittelumalli</label>
+            <input type="text" id="off_pricing" placeholder="esimerkki: Tilausperusteinen, käyttömäärä" oninput="updateProgress()" />
+          </div>
+        </div>
+      </div>
+
+
+
+
+
+
+      <div class="nav-row">
+        <button class="nav-btn sec" onclick="goTo('usecase')">← Edellinen</button>
+<button class="nav-btn" onclick="printPreview()" style="background:#2d6e40;">Tallenna PDF</button>
+      </div>
+    </div>
+
+
+
+  </div>
+
+  
+  <div id="previewArea">
+    <div class="preview-wrap" id="previewContent"></div>
+  </div>
+
+  </div>
+
+</div>
+
+<script>
+  let products = [];        // array of product data objects
+  let activeProductId = null;
+
+  function makeEmptyProduct(id) {
+    return {
+      id,
+      fields: {},            // field id -> value
+      srcRows: [],           // array of src row data objects
+      dynLists: {},
+      netRows: []
+    };
+  }
+
+  function createNewProduct() {
+    const id = Date.now();
+    const p = makeEmptyProduct(id);
+    products.push(p);
+    openProduct(id);
+  }
+
+  function openProduct(id) {
+    saveCurrentProductData();
+    activeProductId = id;
+    loadProductData(id);
+    document.getElementById('portfolioArea').style.display = 'none';
+    document.getElementById('appArea').style.display = 'block';
+    updateCurrentLabel();
+    goTo('usecase');
+    updateProgress();
+  }
+
+  function goToPortfolio() {
+    saveCurrentProductData();
+    activeProductId = null;
+    document.getElementById('appArea').style.display = 'none';
+    // Exit preview if active
+    if (isPreview) {
+      isPreview = false;
+      document.getElementById('previewArea').classList.remove('visible');
+      document.getElementById('editArea').style.display = 'block';
+    }
+    document.getElementById('portfolioArea').style.display = 'block';
+    renderPortfolio();
+    renderPortfolioMatrix();
+  }
+
+  function deleteProduct(id, event) {
+    event.stopPropagation();
+    const p = products.find(p => p.id === id);
+    const name = (p && p.fields['uc_title']) ? p.fields['uc_title'] : 'Nimetön tuote';
+    if (!confirm(`Poistetaanko datatuote "${name}"?`)) return;
+    products = products.filter(p => p.id !== id);
+    renderPortfolio();
+  }
+
+  function saveCurrentProductData() {
+    if (!activeProductId) return;
+    const p = products.find(pr => pr.id === activeProductId);
+    if (!p) return;
+    // Save static fields
+    allFields.forEach(fid => {
+      const el = document.getElementById(fid);
+      if (el) p.fields[fid] = el.value;
+    });
+    // Save net rows
+    p.netRows = getNetRows();
+
+    // Save src rows and column config
+    p.srcRows = getSrcRows();
+    p.srcColumns = srcColumns.map(c => ({ ...c }));
+    // Save dynamic lists
+    [,,].forEach(lid => {
+      p.dynLists[lid] = getDynRows(lid);
+    });
+    // Portaali-tallennus
+    const pct = calcProductProgress(p);
+    const nimi = (p.fields && p.fields['uc_title']) ? p.fields['uc_title'] : null;
+    localStorage.setItem('portaali_datatuote', JSON.stringify({
+      tuotteet: products.length,
+      aktiivinenNimi: nimi,
+      edistyminen: pct,
+      paivitetty: Date.now()
+    }));
+  }
+
+  function loadProductData(id) {
+    const p = products.find(pr => pr.id === id);
+    if (!p) return;
+    // Show example banner if product is empty
+    const banner = document.getElementById('exampleBanner');
+    const isEmpty = !p.fields || !p.fields.uc_title;
+    if (banner) banner.style.display = isEmpty ? 'block' : 'none';
+    // Load static fields
+    allFields.forEach(fid => {
+      const el = document.getElementById(fid);
+      if (el) el.value = p.fields[fid] || '';
+    });
+    // Load net rows
+    const netRowsEl = document.getElementById('netRows');
+    if (netRowsEl) {
+      netRowsEl.innerHTML = '';
+      netRowCount = 0;
+      if (p.netRows && p.netRows.length > 0) {
+        p.netRows.forEach(r => addNetRow(r));
+      } else {
+        addNetRow();
+      }
+    }
+
+    // Restore column config for this product
+    if (p.srcColumns && p.srcColumns.length > 0) {
+      srcColumns = p.srcColumns.map(c => ({ ...c }));
+    } else {
+      srcColumns = DEFAULT_COLS.map(c => ({ ...c }));
+    }
+    rebuildTable();
+
+    // Load src rows
+    ['internal','external','open'].forEach(s => {
+      const el = document.getElementById('srcRows-' + s);
+      if (el) el.innerHTML = '';
+    });
+    srcRowCount = 0;
+    if (p.srcRows && p.srcRows.length > 0) {
+      p.srcRows.forEach(r => addSrcRow(r));
+    } else {
+      addSrcRow('internal');
+    }
+    // Load dynamic lists
+
+  }
+
+  function updateCurrentLabel() {
+    const p = products.find(pr => pr.id === activeProductId);
+    const name = (p && p.fields && p.fields['uc_title']) ? p.fields['uc_title'] : 'Nimetön tuote';
+    const el = document.getElementById('currentProductLabel');
+    if (el) el.textContent = name;
+    // Re-init matrix dot to saved position
+    setTimeout(() => {
+      const dot = document.getElementById('ieDot');
+      const dotLabel = document.getElementById('ieDotLabel');
+      if (dot) {
+        const cx = parseFloat(document.getElementById('ie_x').value) || 128;
+        const cy = parseFloat(document.getElementById('ie_y').value) || 75;
+        dot.setAttribute('cx', cx); dot.setAttribute('cy', cy);
+      }
+    }, 60);
+
+    // Also update live from field
+    const titleEl = document.getElementById('uc_title');
+    if (titleEl) titleEl.addEventListener('input', () => {
+      const lbl = document.getElementById('currentProductLabel');
+      if (lbl) lbl.textContent = titleEl.value || 'Nimetön tuote';
+    });
+  }
+
+  function calcProductProgress(p) {
+    if (!p.fields) return 0;
+    const staticFilled = allFields.filter(f => p.fields[f] && p.fields[f].trim()).length;
+    const srcRows = p.srcRows || [];
+    const srcFilled = srcRows.reduce((acc, r) => {
+      return acc + [r.source, r.desc, r.type, r.owner, r.freq, r.quality].filter(Boolean).length;
+    }, 0);
+    const srcTotal = Math.max(srcRows.length * 6, 6);
+    const dynFilled = 0;
+    const total = allFields.length + srcTotal + 6;
+    const filled = staticFilled + srcFilled + dynFilled;
+    return Math.round(Math.min((filled / total) * 100, 100));
+  }
+
+  function renderPortfolioMatrix() {
+    const wrap = document.getElementById('portfolioMatrixWrap');
+    const dotsG = document.getElementById('portfolioMatrixDots');
+    const legend = document.getElementById('portfolioMatrixLegend');
+    if (!wrap || !dotsG) return;
+
+    if (products.length === 0) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+
+    const X0 = 70, X1 = 470, Y0 = 10, Y1 = 270;
+    const colors = ['#4a7c59','#2471a3','#7b5ea7','#c0392b','#e67e22','#16a085','#8e44ad','#2c3e50'];
+
+    dotsG.innerHTML = products.map((p, i) => {
+      const cx = parseFloat(p.fields && p.fields['ie_x']) || 143;
+      const cy = parseFloat(p.fields && p.fields['ie_y']) || 77;
+      const relX = (cx - 60) / 330;
+      const relY = (cy - 10) / 270;
+      const px = X0 + relX * (X1 - X0);
+      const py = Y0 + relY * (Y1 - Y0);
+      const name = (p.fields && p.fields['uc_title']) || 'Nimetön';
+      const color = colors[i % colors.length];
+      const num = i + 1;
+      return `<g class="pm-dot" onclick="openProduct(${p.id})" title="${escHtml(name)}">
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="14" fill="${color}" stroke="#fff" stroke-width="2.5" opacity="0.93"/>
+        <text class="pm-dot-label" x="${px.toFixed(1)}" y="${(py + 4.5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${num}</text>
+      </g>`;
+    }).join('');
+
+    if (legend) {
+      legend.innerHTML = products.map((p, i) => {
+        const name = (p.fields && p.fields['uc_title']) || 'Nimetön tuote';
+        const color = colors[i % colors.length];
+        return `<div class="pm-legend-item" onclick="openProduct(${p.id})">
+          <div class="pm-legend-dot" style="background:${color};">${i + 1}</div>
+          <span class="pm-legend-name" title="${escHtml(name)}">${escHtml(name)}</span>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  function renderPortfolio() {
+    const grid = document.getElementById('portfolioGrid');
+    let html = '';
+    products.forEach(p => {
+      const name = (p.fields && p.fields['uc_title']) ? p.fields['uc_title'] : null;
+      const challenge = (p.fields && p.fields['uc_challenge']) ? p.fields['uc_challenge'] : '';
+      const pct = calcProductProgress(p);
+      html += `
+        <div class="product-card${p.id === activeProductId ? ' active-card' : ''}" onclick="openProduct(${p.id})">
+          <button class="product-card-delete" onclick="deleteProduct(${p.id}, event)" title="Poista">✕</button>
+          <div class="product-card-badge">Datatuote</div>
+          <div class="product-card-name${name ? '' : ' empty'}">${name ? escHtml(name) : 'Nimetön tuote'}</div>
+          <div class="product-card-challenge">${challenge ? escHtml(challenge) : '<span style="color:#ccc;font-style:italic">Ei kuvausta vielä</span>'}</div>
+          <div class="product-card-meta">
+            <div style="flex:1">
+              <div class="product-card-progress">${pct}% täytetty</div>
+              <div class="product-card-progress-track"><div class="product-card-progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+        </div>`;
+    });
+    html += `
+      <div class="add-product-card" onclick="createNewProduct()">
+        <div class="add-product-icon">＋</div>
+        <div class="add-product-label">Lisää datatuote</div>
+      </div>`;
+    grid.innerHTML = html;
+    renderPortfolioMatrix();
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // Init: show portfolio with no products yet
+  renderPortfolio();
+
+  const steps = ['usecase','offering'];
+
+  const allFields = [
+    'uc_title','uc_challenge','uc_outcome','uc_stakeholders','uc_metrics','ie_x','ie_y',
+    'dev_desc','dev_sla',
+    'off_int_users','off_int_value','off_ext_users','off_ext_value','off_pricing','off_channel',
+    
+  ];
+
+  const stepFields = {
+    usecase:     ['uc_title','uc_challenge','uc_outcome','uc_stakeholders','uc_metrics'],
+    offering:    ['off_int_users','off_int_value','off_ext_users','off_ext_value','off_pricing','off_channel'],
+
+  };
+  let srcRowCount = 0;
+  let currentStep = 'usecase';
+  let isPreview = false;
+
+
+  const DEFAULT_COLS = [
+    { id:'desc',    label:'Kuvaus',           type:'textarea', placeholder:'esimerkki: Myyntidatan historiat 2019-2024', fr:1.0, visible:true,  builtin:true  },
+    { id:'source',  label:'Lähde',           type:'textarea', placeholder:'esimerkki: CRM, ERP, API...',                    fr:0.8,  visible:true,  builtin:true  },
+    { id:'oblig',   label:'Velvoitteet',      type:'textarea', placeholder:'esimerkki: GDPR, salassapito...',      fr:0.9,  visible:true,  builtin:true  },
+    { id:'quality', label:'Laatu / haasteet', type:'textarea', placeholder:'esimerkki: Laatu-ongelmat, rajoitukset, päivitystiheys...', fr:1.2, visible:true,  builtin:true  },
+  ];
+
+  let srcColumns = DEFAULT_COLS.map(c => ({ ...c }));
+  let dragColIdx = null;  // visible index being dragged
+  function getVisibleCols() {
+    return srcColumns.filter(c => c.visible);
+  }
+
+  // Hide a column by index (the − button in the header)
+  function resetDefaultCols() {
+    srcColumns = DEFAULT_COLS.map(c => ({ ...c }));
+    rebuildTable();
+  }
+
+  function hideCol(idx) {
+    // Find the real index in srcColumns (idx is among visible cols)
+    const vis = getVisibleCols();
+    const colId = vis[idx].id;
+    const realIdx = srcColumns.findIndex(c => c.id === colId);
+    if (realIdx !== -1) srcColumns[realIdx].visible = false;
+    rebuildTable();
+  }
+
+  // Remove a custom column permanently
+  function removeCol(idx) {
+    const vis = getVisibleCols();
+    const colId = vis[idx].id;
+    const realIdx = srcColumns.findIndex(c => c.id === colId);
+    if (realIdx !== -1) srcColumns.splice(realIdx, 1);
+    rebuildTable();
+  }
+
+  // Show the new-column input popup anchored to the + button
+  function openNewColInput() {
+    // Add column immediately with placeholder name, then trigger rename on it
+    const id = 'custom_' + Date.now();
+    srcColumns.push({ id, label:'Uusi kolumni', type:'textarea', placeholder:'Uusi kolumni...', fr:1.0, visible:true, builtin:false });
+    rebuildTable();
+    // Find the newly added label (last visible col) and trigger rename
+    const vis = getVisibleCols();
+    const newVisIdx = vis.length - 1;
+    const header = document.getElementById('srcTableHeader');
+    if (!header) return;
+    const labels = header.querySelectorAll('.col-hdr-label');
+    const labelEl = labels[newVisIdx];
+    if (labelEl) {
+      // Simulate dblclick by calling startRenameCol directly
+      const fakeEvent = { stopPropagation: () => {}, target: labelEl };
+      startRenameCol(fakeEvent, newVisIdx);
+    }
+  }
+
+  function startRenameCol(e, visIdx) {
+    e.stopPropagation();
+    const labelEl = e.target;
+    const vis = getVisibleCols();
+    const colId = vis[visIdx].id;
+    const realIdx = srcColumns.findIndex(c => c.id === colId);
+    const currentLabel = srcColumns[realIdx].label;
+
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'col-rename-input';
+    inp.value = currentLabel;
+
+    labelEl.replaceWith(inp);
+    inp.select();
+
+    function commit() {
+      const newLabel = inp.value.trim();
+      if (newLabel && newLabel !== currentLabel) {
+        srcColumns[realIdx].label = newLabel;
+        if (!srcColumns[realIdx].builtin) {
+          srcColumns[realIdx].placeholder = newLabel + '...';
+        }
+      }
+      rebuildTable();
+    }
+
+    inp.addEventListener('blur', commit);
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { inp.blur(); }
+      if (e.key === 'Escape') { inp.removeEventListener('blur', commit); rebuildTable(); }
+    });
+  }
+
+  function colDragStart(e, visIdx) {
+    dragColIdx = visIdx;
+    e.dataTransfer.effectAllowed = 'move';
+    // Style applied after a tick so the element is visible while dragging
+    setTimeout(() => {
+      const hdrs = document.querySelectorAll('#srcTableHeader .col-hdr');
+      if (hdrs[visIdx]) hdrs[visIdx].classList.add('dragging');
+    }, 0);
+  }
+
+  function colDragOver(e, visIdx) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    document.querySelectorAll('#srcTableHeader .col-hdr').forEach((el, i) => {
+      el.classList.toggle('drag-over', i === visIdx && i !== dragColIdx);
+    });
+  }
+
+  function colDragLeave() {
+    document.querySelectorAll('#srcTableHeader .col-hdr').forEach(el => el.classList.remove('drag-over'));
+  }
+
+  function colDrop(e, targetVisIdx) {
+    e.preventDefault();
+    if (dragColIdx === null || dragColIdx === targetVisIdx) { colDragEnd(); return; }
+    const vis = getVisibleCols();
+    const fromId = vis[dragColIdx].id;
+    const toId   = vis[targetVisIdx].id;
+    const fromReal = srcColumns.findIndex(c => c.id === fromId);
+    const toReal   = srcColumns.findIndex(c => c.id === toId);
+    const moved = srcColumns.splice(fromReal, 1)[0];
+    srcColumns.splice(toReal, 0, moved);
+    colDragEnd();
+    rebuildTable();
+  }
+
+  function colDragEnd() {
+    dragColIdx = null;
+    document.querySelectorAll('#srcTableHeader .col-hdr').forEach(el => {
+      el.classList.remove('dragging', 'drag-over');
+    });
+  }
+
+  function getHidden(btn) {
+    let el = btn.parentNode;
+    while (el && !el.querySelector('[data-type-hidden]')) el = el.parentNode;
+    return el ? el.querySelector('[data-type-hidden]') : null;
+  }
+
+  function toggleCatBtn(btn) {
+    const subcats = btn.nextElementSibling;
+    const isOpen = subcats.classList.toggle('open');
+    btn.classList.toggle('on', isOpen);
+    if (!isOpen) {
+      // deselect all subtags of this category
+      subcats.querySelectorAll('.type-subtag.on').forEach(s => {
+        s.classList.remove('on');
+        const hidden = getHidden(btn);
+        if (hidden) {
+          let active = hidden.value.split(',').map(x => x.trim()).filter(Boolean);
+          active = active.filter(x => x !== s.dataset.tag);
+          hidden.value = active.join(', ');
+        }
+      });
+    }
+    updateProgress();
+  }
+
+  function toggleSubTag(btn) {
+    const tag = btn.dataset.tag;
+    const hidden = getHidden(btn);
+    if (!hidden) return;
+    let active = hidden.value.split(',').map(s => s.trim()).filter(Boolean);
+    const idx = active.indexOf(tag);
+    if (idx === -1) active.push(tag); else active.splice(idx, 1);
+    hidden.value = active.join(', ');
+    btn.classList.toggle('on', active.includes(tag));
+    // sync parent cat button
+    const subcats = btn.parentNode;
+    const catBtn = subcats.previousElementSibling;
+    const anyOn = Array.from(subcats.querySelectorAll('.type-subtag')).some(s => s.classList.contains('on'));
+    catBtn.classList.toggle('on', anyOn);
+    updateProgress();
+  }
+
+  function toggleTypeTag(btn) {
+    const col = btn.dataset.col;
+    const tag = btn.dataset.tag;
+    const hidden = btn.parentNode.querySelector('[data-type-hidden]');
+    const active = hidden.value ? hidden.value.split(',').map(s => s.trim()).filter(Boolean) : [];
+    const idx = active.indexOf(tag);
+    if (idx === -1) active.push(tag); else active.splice(idx, 1);
+    hidden.value = active.join(', ');
+    btn.classList.toggle('type-tag-on', active.includes(tag));
+    updateProgress();
+  }
+
+  function renderCell(c, val) {
+    if (c.type === 'typetags') {
+      const active = val ? val.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const cats = [
+        { key: 'internal', cls: 'cat-internal', label: 'Sisäinen',   subs: ['CRM','ERP','IoT-sensorit','Kalusto / telemetria','Henkilöstödata','Taloushallinto','Muu sisäinen'] },
+        { key: 'external', cls: 'cat-external', label: 'Ulkoinen',   subs: ['Kumppanidata','Ostettu data','Asiakasdata','Toimittajadata','Muu ulkoinen'] },
+        { key: 'open',     cls: 'cat-open',     label: 'Avoin data', subs: ['Julkinen API','Tilastoviranomainen','Säädata','Karttadata','Muu avoin'] },
+      ];
+      const uid = c.id + '-' + Math.random().toString(36).slice(2,7);
+      let html = `<div style="padding:4px 0;min-height:90px;">`;
+      cats.forEach(cat => {
+        const catOn = cat.subs.some(s => active.includes(s)) || active.includes(cat.label);
+        const anySubOpen = cat.subs.some(s => active.includes(s));
+        html += `<div class="type-category">`;
+        html += `<button type="button" class="type-cat-btn ${cat.cls}${catOn?' on':''}" data-col="${c.id}" data-cat="${cat.key}" onclick="toggleCatBtn(this)">${cat.label}</button>`;
+        html += `<div class="type-subcats${catOn?' open':''}" id="subcats-${uid}-${cat.key}">`;
+        cat.subs.forEach(s => {
+          const on = active.includes(s);
+          html += `<button type="button" class="type-subtag ${cat.cls}${on?' on':''}" data-col="${c.id}" data-tag="${s}" data-cat="${cat.key}" onclick="toggleSubTag(this)">${s}</button>`;
+        });
+        html += `</div></div>`;
+      });
+      html += `<input type="hidden" data-col="${c.id}" data-type-hidden="1" value="${val||''}"/></div>`;
+      return html;
+    } else if (c.type === 'select') {
+      const opts = ['','Sisäinen','Ulkoinen','Avoin'].map(o =>
+        `<option value="${o}" ${val===o?'selected':''}>${o}</option>`).join('');
+      return `<div><select class="src-type-select" data-col="${c.id}" oninput="updateProgress()">${opts}</select></div>`;
+    } else if (c.type === 'confidentiality') {
+      const opts = ['','Matala','Keskitasoa','Korkea'].map(o =>
+        `<option value="${o}" ${val===o?'selected':''}>${o}</option>`).join('');
+      return `<div><select class="src-type-select" data-col="${c.id}" oninput="updateProgress()">${opts}</select></div>`;
+    } else if (c.type === 'textarea') {
+      return `<div><textarea rows="${c.id === 'desc' ? 4 : 2}" data-col="${c.id}" placeholder="${c.placeholder}" oninput="updateProgress()">${val}</textarea></div>`;
+    } else {
+      return `<div><input type="text" data-col="${c.id}" placeholder="${c.placeholder}" value="${val}" oninput="updateProgress()" /></div>`;
+    }
+  }
+
+  let resizeState = null;
+
+  function startColResize(e, visIdx) {
+    e.stopPropagation();
+    e.preventDefault();
+    const vis = getVisibleCols();
+    const colId = vis[visIdx].id;
+    const realIdx = srcColumns.findIndex(c => c.id === colId);
+    const header = document.getElementById('srcTableHeader');
+    const headerRect = header.getBoundingClientRect();
+    const totalFr = vis.reduce((s, c) => s + c.fr, 0);
+    const availableWidth = headerRect.width - 28 - 32; // minus delete + add cols
+    const startX = e.clientX;
+    const startFr = srcColumns[realIdx].fr;
+    const frToPx = availableWidth / totalFr;
+
+    const handle = e.currentTarget;
+    handle.classList.add('resizing');
+
+    resizeState = { realIdx, startX, startFr, frToPx, handle };
+
+    document.addEventListener('mousemove', onColResize);
+    document.addEventListener('mouseup', stopColResize);
+  }
+
+  function onColResize(e) {
+    if (!resizeState) return;
+    const { realIdx, startX, startFr, frToPx, handle } = resizeState;
+    const delta = e.clientX - startX;
+    const newFr = Math.max(0.3, startFr + delta / frToPx);
+    srcColumns[realIdx].fr = Math.round(newFr * 100) / 100;
+    // Update grid template without full rebuild for performance
+    const vis = getVisibleCols();
+    const template = '28px ' + vis.map(c => c.fr + 'fr').join(' ') + ' 32px';
+    document.querySelectorAll('.src-row-inner-header').forEach(h => { h.style.gridTemplateColumns = template; });
+    document.querySelectorAll('.src-row').forEach(row => {
+      row.style.gridTemplateColumns = template;
+    });
+  }
+
+  function stopColResize() {
+    if (resizeState) {
+      resizeState.handle.classList.remove('resizing');
+      resizeState = null;
+    }
+    document.removeEventListener('mousemove', onColResize);
+    document.removeEventListener('mouseup', stopColResize);
+  }
+
+  function rebuildTable() {
+    const vis = getVisibleCols();
+    const colTemplate = '28px ' + vis.map(c => c.fr + 'fr').join(' ') + ' 32px';
+    document.querySelectorAll('.src-row-inner-header').forEach(header => {
+      header.style.gridTemplateColumns = colTemplate;
+      const rowId = header.id.replace('src-row-hdr-', '');
+      header.innerHTML = '<span></span>'
+        + vis.map((c, i) => {
+          return `<span class="col-hdr"><span class="col-hdr-label">${c.label}</span><span class="col-resize-handle" onmousedown="startColResize(event,${i})" ondragstart="event.stopPropagation();event.preventDefault();"></span></span>`;
+        }).join('')
+        + '<span></span>';
+    });
+    // Rebuild all existing rows
+    const rows = document.querySelectorAll('.src-row');
+    rows.forEach(row => {
+      const saved = {};
+      row.querySelectorAll('[data-col]').forEach(el => {
+        saved[el.dataset.col] = el.value || '';
+      });
+      const rowId = row.id.replace('src-row-','');
+      row.style.gridTemplateColumns = '28px ' + vis.map(c => c.fr + 'fr').join(' ') + ' 32px';
+      row.innerHTML = `<button class="src-row-delete" onclick="removeSrcRow(${rowId})" title="Poista rivi">✕</button>`
+      + vis.map(c => renderCell(c, saved[c.id] || '')).join('')
+      + '<div></div>';
+    });
+    updateProgress();
+  }
+
+  const RATING_CRITERIA = [
+    { id: 'quality',     label: 'Laatu',                 desc: 'Onko data tarkkaa ja ajantasaista?' },
+    { id: 'coverage',    label: 'Kattavuus',              desc: 'Onko datan laajuus ja historiasyvyys riittävä?' },
+    { id: 'integration', label: 'Integroitavuus',         desc: 'Integroituuko data teknisesti muihin lähteisiin?' },
+    { id: 'competitive', label: 'Kilpailuarvo',           desc: 'Onko data vaikeasti hankittavaa tai korvattavaa, onko sille kysyntää?' },
+    { id: 'governance',  label: 'Hallinta & Compliance',  desc: 'Onko omistajuus, käyttöoikeudet ja tietosuoja selkeästi määritelty ja dokumentoitu?' },
+    { id: 'bizimpact',   label: 'Liiketoimintavaikutus',  desc: 'Kuinka suoraan data tukee päätöksentekoa, säästöjä tai uusia tulovirtoja?' },
+  ];
+
+  function makeRatingHtml(id, ratings, extra) {
+    const r = ratings || {};
+    const e = extra || {};
+    return `<div class="src-rating-panel" id="rp-${id}">
+      <div style="font-size:10.5px;color:#aaa;margin-bottom:10px;">Tähdet vaikuttavat tuotteen prioriteettimatriisiin.</div>
+      <div class="src-rating-grid">
+        ${RATING_CRITERIA.map(c => {
+          const val = parseInt(r[c.id]) || 0;
+          const stars = [1,2,3,4,5].map(n =>
+            `<span class="src-star${n <= val ? ' on' : ''}" onclick="setStar(${id},'${c.id}',${n})">★</span>`
+          ).join('');
+          return `<div class="src-rating-item">
+            <div class="src-rating-label">${c.label}</div>
+            <div class="src-rating-desc">${c.desc}</div>
+            <div class="src-stars" id="stars-${id}-${c.id}">${stars}</div>
+          </div>`;
+        }).join('')}
+      </div>
+
+    </div>`;
+  }
+
+  function setStar(rowId, criterion, value) {
+    const starsEl = document.getElementById(`stars-${rowId}-${criterion}`);
+    if (!starsEl) return;
+    starsEl.querySelectorAll('.src-star').forEach((s, i) => {
+      s.classList.toggle('on', i < value);
+    });
+    updateRowAvg(rowId);
+    updateMiniMatrix(rowId);
+    updateMatrixFromRatings();
+    updateProgress();
+  }
+
+  function rebuildMiniMatrixRow() {
+    // Just update mini matrix dots for all rows
+    document.querySelectorAll('.src-row-wrap').forEach(wrap => {
+      const rowId = wrap.id.replace('src-wrap-', '');
+      updateMiniMatrix(rowId);
+    });
+  }
+
+  function updateMiniMatrix(rowId) {
+    const dot = document.getElementById('mini-dot-' + rowId);
+    const label = document.getElementById('mini-label-' + rowId);
+    if (!dot) return;
+    const get = (id) => {
+      const el = document.getElementById(`stars-${rowId}-${id}`);
+      return el ? el.querySelectorAll('.src-star.on').length : 0;
+    };
+    const q = get('quality'), cv = get('coverage'), biz = get('bizimpact');
+    const integ = get('integration'), comp = get('competitive'), gov = get('governance');
+    if (q + cv + biz + integ + comp + gov === 0) return;
+    const valueScore = Math.pow(Math.max(1,q)*Math.max(1,cv)*Math.max(1,biz), 1/3);
+    const easeScore  = Math.pow(Math.max(1,integ)*Math.max(1,comp)*Math.max(1,gov), 1/3);
+    const relV = (valueScore - 1) / 4;
+    const relE = (easeScore - 1) / 4;
+    // map to mini SVG coords: x 12-88, y 2-78
+    const cx = 84 - relE * 74;
+    const cy = 78 - relV * 74;
+    dot.setAttribute('cx', cx.toFixed(1));
+    dot.setAttribute('cy', cy.toFixed(1));
+    const isHigh = cy < 41, isEasy = cx < 51;
+    const color = isHigh && isEasy ? '#2d6e40' : isHigh ? '#f39c12' : isEasy ? '#888' : '#e74c3c';
+    dot.setAttribute('fill', color);
+    const quadrant = isHigh && isEasy ? 'Korkea arvo, vähän vaivaa' : isHigh ? 'Korkea arvo, paljon vaivaa' : isEasy ? 'Matala arvo, vähän vaivaa' : 'Matala arvo, paljon vaivaa';
+    if (label) label.textContent = quadrant;
+  }
+
+  function updateMatrixFromRatings() {
+    // Geometrinen keskiarvo – yksi heikko lähde vetää tuloksen alas
+    const wraps = document.querySelectorAll('.src-row-wrap');
+    let prodValue = 1, prodEase = 1, ratedRows = 0;
+
+    wraps.forEach(wrap => {
+      const rowId = wrap.id.replace('src-wrap-', '');
+      const quality     = document.getElementById(`stars-${rowId}-quality`);
+      const coverage    = document.getElementById(`stars-${rowId}-coverage`);
+      const integration = document.getElementById(`stars-${rowId}-integration`);
+      const competitive = document.getElementById(`stars-${rowId}-competitive`);
+      const governance  = document.getElementById(`stars-${rowId}-governance`);
+      const bizimpact   = document.getElementById(`stars-${rowId}-bizimpact`);
+
+      if (!quality) return;
+      const qVal = quality.querySelectorAll('.src-star.on').length;
+      const cvVal = coverage    ? coverage.querySelectorAll('.src-star.on').length    : 0;
+      const iVal  = integration ? integration.querySelectorAll('.src-star.on').length : 0;
+      const cVal  = competitive ? competitive.querySelectorAll('.src-star.on').length : 0;
+      const gVal  = governance  ? governance.querySelectorAll('.src-star.on').length  : 0;
+      const bVal  = bizimpact   ? bizimpact.querySelectorAll('.src-star.on').length   : 0;
+
+      if (qVal + cvVal + iVal + cVal + gVal + bVal === 0) return;
+
+      // Y (arvo): geometric mean of quality + coverage + bizimpact
+      const rowValue = Math.pow(Math.max(1,qVal) * Math.max(1,cvVal) * Math.max(1,bVal), 1/3);
+      // X (ease): geometric mean of integration + competitive + governance
+      const rowEase  = Math.pow(Math.max(1,iVal) * Math.max(1,cVal) * Math.max(1,gVal), 1/3);
+
+      prodValue *= rowValue;
+      prodEase  *= rowEase;
+      ratedRows++;
+    });
+
+    if (ratedRows === 0) return;
+
+    // Geometric mean across all rows
+    const geoValue = Math.pow(prodValue, 1 / ratedRows); // 1-5
+    const geoEase  = Math.pow(prodEase,  1 / ratedRows); // 1-5
+
+    const relValue = (geoValue - 1) / 4; // 0-1
+    const relEase  = (geoEase  - 1) / 4; // 0-1
+    const cx = 390 - relEase  * 330;
+    const cy = 280 - relValue * 270;
+
+    const isHigh = cy < 145, isEasy = cx < 225;
+    const color = isHigh && isEasy ? '#2d6e40' : isHigh ? '#f39c12' : isEasy ? '#888' : '#e74c3c';
+    ['ieDot','ieDot2'].forEach(id => {
+      const dot = document.getElementById(id);
+      if (dot) {
+        dot.setAttribute('cx', cx.toFixed(1));
+        dot.setAttribute('cy', cy.toFixed(1));
+        dot.setAttribute('fill', color);
+      }
+    });
+    const xEl = document.getElementById('ie_x');
+    const yEl = document.getElementById('ie_y');
+    if (xEl) xEl.value = Math.round(cx);
+    if (yEl) yEl.value = Math.round(cy);
+    renderPortfolioMatrix();
+  }
+
+  function updateRowAvg(rowId) {
+    // no-op: expand button removed, avg shown via matrix only
+  }
+
+  function toggleRatingPanel(id) {
+    const panel = document.getElementById('rp-' + id);
+    const btn = document.getElementById('expand-btn-' + id);
+    if (!panel || !btn) return;
+    const open = panel.classList.toggle('open');
+    btn.classList.toggle('open', open);
+    btn.querySelector('.expand-arrow').textContent = open ? '▲' : '▼';
+  }
+
+  function getRatings(rowId) {
+    const ratings = {};
+    RATING_CRITERIA.forEach(c => {
+      const starsEl = document.getElementById(`stars-${rowId}-${c.id}`);
+      ratings[c.id] = starsEl ? starsEl.querySelectorAll('.src-star.on').length : 0;
+    });
+    return ratings;
+  }
+
+  function addSrcRow(sectionOrData, _unused) {
+    srcRowCount++;
+    const id = srcRowCount;
+    let section = 'internal';
+    let d = {};
+    if (typeof sectionOrData === 'string') {
+      section = sectionOrData;
+    } else if (sectionOrData && typeof sectionOrData === 'object') {
+      d = sectionOrData;
+      section = d._section || 'internal';
+    }
+    const ratings = d._ratings || {};
+    const extra = d._extra || {};
+    const vis = getVisibleCols();
+    const wrap = document.createElement('div');
+    wrap.className = 'src-row-wrap';
+    wrap.id = 'src-wrap-' + id;
+    wrap.dataset.section = section;
+
+    const row = document.createElement('div');
+    row.className = 'src-row';
+    row.id = 'src-row-' + id;
+    row.style.gridTemplateColumns = '28px ' + vis.map(c => c.fr + 'fr').join(' ') + ' 32px';
+    row.innerHTML = `<button class="src-row-delete" onclick="removeSrcRow(${id})" title="Poista rivi">✕</button>`
+      + vis.map(c => renderCell(c, d[c.id] || '')).join('')
+      + '<div></div>';
+
+    const extraBar = document.createElement('div');
+    extraBar.className = 'src-row-extra';
+    extraBar.innerHTML = `
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start;grid-column:1/-1;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <div class="src-row-extra-label">Datakortin nimi</div>
+            <input type="text" id="extra-name-${id}" data-extra="name" data-rowid="${id}" placeholder="esimerkki: Kassajärjestelmä" oninput="rebuildMiniMatrixRow();updateProgress()" value="${extra.name||''}" />
+          </div>
+          <div>
+            <div class="src-row-extra-label">Omistaja</div>
+            <input type="text" id="extra-owner-${id}" data-extra="owner" data-rowid="${id}" placeholder="esimerkki: Operointi / Fleet Manager" oninput="updateProgress()" value="${extra.owner||''}" />
+          </div>
+          <div>
+            <div class="src-row-extra-label">Arvo isossa kuvassa <span style="font-weight:400;color:#aaa;font-size:10px;letter-spacing:0;">— strateginen perustelu</span></div>
+            <textarea id="extra-bigpicture-${id}" data-extra="bigpicture" data-rowid="${id}" placeholder="esimerkki: Huoltotarpeen ennustaminen poistaa yllättävät seisokit." oninput="updateProgress()" rows="3">${extra.bigpicture||''}</textarea>
+          </div>
+        </div>
+        <div style="text-align:center;padding-top:2px;">
+          <div style="font-size:11px;font-weight:800;color:#1a2e1f;letter-spacing:0.03em;text-transform:uppercase;margin-bottom:4px;">Sijainti prioriteettimatriisissa</div>
+          <svg id="mini-matrix-${id}" width="100%" style="height:260px;" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;">
+            <defs>
+              <clipPath id="cp-tl-${id}"><rect x="10" y="2" width="36" height="36"/></clipPath>
+              <clipPath id="cp-tr-${id}"><rect x="48" y="2" width="36" height="36"/></clipPath>
+              <clipPath id="cp-bl-${id}"><rect x="10" y="40" width="36" height="36"/></clipPath>
+              <clipPath id="cp-br-${id}"><rect x="48" y="40" width="36" height="36"/></clipPath>
+            </defs>
+            <rect x="10" y="2" width="74" height="74" fill="#e8f5e9" rx="3"/>
+            <rect x="10" y="2" width="36" height="36" fill="#e8f5e9" rx="3"/>
+            <rect x="48" y="2" width="36" height="36" fill="#fff8e1"/>
+            <rect x="10" y="40" width="36" height="36" fill="#efefef"/>
+            <rect x="48" y="40" width="36" height="36" fill="#fdecea"/>
+            <line x1="10" y1="2" x2="10" y2="76" stroke="#bbb" stroke-width="1"/>
+            <line x1="10" y1="76" x2="84" y2="76" stroke="#bbb" stroke-width="1"/>
+            <line x1="10" y1="40" x2="84" y2="40" stroke="#ccc" stroke-width="0.5" stroke-dasharray="3,2"/>
+            <line x1="48" y1="2" x2="48" y2="76" stroke="#ccc" stroke-width="0.5" stroke-dasharray="3,2"/>
+            <g clip-path="url(#cp-tl-${id})">
+              <text x="28" y="11" text-anchor="middle" font-size="3.8" fill="#1a4a28" font-weight="800" font-family="Inter,sans-serif">korkea arvo</text>
+              <text x="28" y="18" text-anchor="middle" font-size="3.8" fill="#1a4a28" font-family="Inter,sans-serif">vähän vaivaa</text>
+            </g>
+            <g clip-path="url(#cp-tr-${id})">
+              <text x="66" y="11" text-anchor="middle" font-size="3.8" fill="#7a5500" font-weight="800" font-family="Inter,sans-serif">korkea arvo</text>
+              <text x="66" y="18" text-anchor="middle" font-size="3.8" fill="#7a5500" font-family="Inter,sans-serif">paljon vaivaa</text>
+            </g>
+            <g clip-path="url(#cp-bl-${id})">
+              <text x="28" y="50" text-anchor="middle" font-size="3.8" fill="#333" font-weight="800" font-family="Inter,sans-serif">matala arvo</text>
+              <text x="28" y="57" text-anchor="middle" font-size="3.8" fill="#333" font-family="Inter,sans-serif">vähän vaivaa</text>
+            </g>
+            <g clip-path="url(#cp-br-${id})">
+              <text x="66" y="50" text-anchor="middle" font-size="3.8" fill="#8b1a1a" font-weight="800" font-family="Inter,sans-serif">matala arvo</text>
+              <text x="66" y="57" text-anchor="middle" font-size="3.8" fill="#8b1a1a" font-family="Inter,sans-serif">paljon vaivaa</text>
+            </g>
+            <circle id="mini-dot-${id}" cx="28" cy="20" r="4" fill="#ccc" stroke="#fff" stroke-width="1" style="transition:cx 0.3s,cy 0.3s,fill 0.3s;"/>
+          </svg>
+        </div>
+      </div>
+    `;
+    wrap.appendChild(extraBar);
+    // Per-row column header
+    const rowHeader = document.createElement('div');
+    rowHeader.className = 'src-table-header src-row-inner-header';
+    rowHeader.id = 'src-row-hdr-' + id;
+    wrap.appendChild(rowHeader);
+    wrap.appendChild(row);
+    wrap.insertAdjacentHTML('beforeend', makeRatingHtml(id, ratings, extra));
+    const container = document.getElementById('srcRows-' + section) || document.getElementById('srcRows-internal');
+    if (container) container.appendChild(wrap);
+
+    // Restore saved ratings
+    if (d._ratings) {
+      RATING_CRITERIA.forEach(c => {
+        const val = parseInt(d._ratings[c.id]) || 0;
+        if (val > 0) setStar(id, c.id, val);
+      });
+      updateMiniMatrix(id);
+    }
+
+    rebuildTable();
+    rebuildMiniMatrixRow();
+    updateProgress();
+  }
+
+  function removeSrcRow(id) {
+    const wrap = document.getElementById('src-wrap-' + id);
+    if (wrap) { wrap.remove(); rebuildMiniMatrixRow(); updateProgress(); return; }
+    const row = document.getElementById('src-row-' + id);
+    if (row) row.remove();
+    rebuildMiniMatrixRow();
+    updateProgress();
+  }
+
+  function getSrcRows() {
+    const rows = document.querySelectorAll('.src-row');
+    return Array.from(rows).map(row => {
+      const data = {};
+      const seen = new Set();
+      row.querySelectorAll('[data-col]').forEach(el => {
+        const col = el.dataset.col;
+        if (seen.has(col)) return;
+        if (el.dataset.typeHidden) {
+          data[col] = el.value || '';
+          seen.add(col);
+        } else if (el.type === 'checkbox') {
+          data[col] = el.checked ? 'on' : '';
+          seen.add(col);
+        } else if (el.tagName !== 'BUTTON') {
+          data[col] = el.value ? el.value.trim() : '';
+          seen.add(col);
+        }
+      });
+      // Capture ratings and extra fields
+      const rowId = row.id.replace('src-row-', '');
+      data._ratings = getRatings(rowId);
+      const wrapEl = document.getElementById('src-wrap-' + rowId);
+      data._section = wrapEl ? (wrapEl.dataset.section || 'internal') : 'internal';
+      const ownerEl = document.getElementById('extra-owner-' + rowId);
+      const bigpicEl = document.getElementById('extra-bigpicture-' + rowId);
+      const nameEl = document.getElementById('extra-name-' + rowId);
+      data._extra = {
+        name:       nameEl ? nameEl.value.trim() : '',
+        owner:      ownerEl ? ownerEl.value.trim() : '',
+        bigpicture: bigpicEl ? bigpicEl.value.trim() : '',
+      };
+      return data;
+    });
+  }
+
+  function srcRowsFilled() {
+    return getSrcRows().some(r => Object.values(r).some(Boolean));
+  }
+
+  // Call on page load to render the header
+  function initTable() {
+    rebuildTable();
+  }
+
+
+
+  function removeDynRow(id, listId) {
+    const el = document.getElementById('dyn-' + id);
+    if (el) el.remove();
+    renumberDyn(listId);
+    updateProgress();
+  }
+
+
+
+  function printPreview() {
+    const p = products.find(p => p.id === activeProductId);
+    if (p && p.fields && p.fields.uc_title) {
+      document.title = p.fields.uc_title;
+    }
+    buildPreview();
+    document.getElementById('editArea').style.display = 'none';
+    document.getElementById('previewArea').classList.add('visible');
+    const tBtn = document.getElementById('togglePreviewBtn');
+    if (tBtn) { tBtn.textContent = '✏️ Muokkaa'; tBtn.classList.add('active'); }
+    document.getElementById('stepNav').style.opacity = '0.3';
+    document.getElementById('stepNav').style.pointerEvents = 'none';
+    isPreview = true;
+    setTimeout(() => window.print(), 300);
+  }
+
+  function goTo(step) {
+    steps.forEach(s => {
+      const c = document.getElementById('card-' + s); if (c) c.classList.remove('visible');
+      const b = document.getElementById('nav-' + s); if (b) b.classList.remove('active');
+    });
+    document.getElementById('card-' + step).classList.add('visible');
+    document.getElementById('nav-' + step).classList.add('active');
+    currentStep = step;
+    updateDots();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateDots() {
+    steps.forEach(s => {
+      const btn = document.getElementById('nav-' + s); if (!btn) return;
+      let filled;
+      if (s === 'sourcing') {
+        filled = srcRowsFilled();
+      } else {
+        filled = (stepFields[s] || []).some(f => { const el = document.getElementById(f); return el && el.value.trim(); });
+      }
+      if (filled) btn.classList.add('done'); else btn.classList.remove('done');
+    });
+  }
+
+  function updateProgress() {
+    const staticFilled = allFields.filter(f => { const el = document.getElementById(f); return el && el.value.trim(); }).length;
+    const srcRows = getSrcRows();
+    const srcFilled = srcRows.reduce((acc, r) => {
+      return acc + [r.source, r.desc, r.type, r.owner, r.freq, r.quality].filter(Boolean).length;
+    }, 0);
+    const srcTotal = Math.max(srcRows.length * 6, 6);
+    const dynFilled = 0;
+    const total = allFields.length + srcTotal + 6; // 6 = expected dynamic slots
+    const filled = staticFilled + srcFilled + dynFilled;
+    const pct = Math.round(Math.min((filled / total) * 100, 100));
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+    updateDots();
+  }
+
+  function gv(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+  function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function pBlock(title, value) {
+    const empty = !value;
+    return `<div><div class="preview-field-title">${title}</div><div class="preview-content${empty?' empty':''}">${empty?'':esc(value)}</div></div>`;
+  }
+
+
+  function snapshotSvg(id) {
+    const el = document.getElementById(id);
+    if (!el) return '';
+    const clone = el.cloneNode(true);
+    clone.removeAttribute('class');
+    clone.style.width = '100%';
+    clone.style.maxWidth = '420px';
+    clone.style.height = 'auto';
+    return clone.outerHTML;
+  }
+
+  function snapshotStars(rowId) {
+    const panel = document.getElementById('rp-' + rowId);
+    if (!panel) return '';
+    const clone = panel.cloneNode(true);
+    clone.style.display = 'block';
+    clone.style.background = '#f7faf5';
+    clone.style.padding = '10px 14px';
+    clone.style.borderTop = '1px solid #c8d6c0';
+    return clone.outerHTML;
+  }
+
+  function buildPreview() {
+    const date = new Date().toLocaleDateString('fi-FI');
+    let h = `<div class="preview-header">
+      <div class="preview-header-sub">Sisäinen työkalu</div>
+      <div class="preview-header-title">Datatuote – Suunnitelma</div>
+      ${gv('uc_title') ? `<div class="preview-header-name">${esc(gv('uc_title'))}</div>` : ''}
+    </div>`;
+
+    h += `<div class="preview-badge">Liiketoiminnallinen perustelu</div>`;
+    h += pBlock('Ratkaistava ongelma', gv('uc_challenge'));
+    h += pBlock('Arvo', gv('uc_outcome'));
+
+    // Verkostoyhteistyö
+    const netData = getNetRows().filter(r => r.partner || r.collab || r.value || r.contracts);
+    if (netData.length > 0) {
+      h += `<div class="preview-badge">Verkostoyhteistyö</div>`;
+      h += `<table class="preview-src-table"><thead><tr><th>Kumppani</th><th>Yhteistyön muoto</th><th>Jaettu arvo</th><th>Sopimukset</th></tr></thead><tbody>`;
+      netData.forEach(r => {
+        h += `<tr><td class="${r.partner?'':'empty'}">${esc(r.partner)}</td><td class="${r.collab?'':'empty'}">${esc(r.collab)}</td><td class="${r.value?'':'empty'}">${esc(r.value)}</td><td class="${r.contracts?'':'empty'}">${esc(r.contracts)}</td></tr>`;
+      });
+      h += `</tbody></table>`;
+    }
+
+    // Data
+    h += `<div class="preview-badge">Data</div>`;
+    const srcData = getSrcRows();
+    const visCols = getVisibleCols();
+    if (srcData.length === 0 || !srcRowsFilled()) {
+      h += `<div class="preview-field-title">Datalähteet</div><div class="preview-content empty"></div>`;
+    } else {
+      h += `<table class="preview-src-table"><thead><tr>`;
+      visCols.forEach(c => { h += `<th>${esc(c.label)}</th>`; });
+      h += `</tr></thead><tbody>`;
+      srcData.forEach(r => {
+        h += `<tr>`;
+        visCols.forEach(c => {
+          const val = r[c.id] || '';
+          if (c.id === 'type' && val) {
+            h += `<td>${esc(val)}</td>`;
+          } else {
+            h += `<td class="${val?'':'empty'}">${val ? esc(val) : ''}</td>`;
+          }
+        });
+        h += `</tr>`;
+      });
+      h += `</tbody></table>`;
+    }
+
+    // Star ratings per src row – right after data table
+    const srcWraps = document.querySelectorAll('.src-row-wrap');
+    if (srcWraps.length > 0) {
+      let hasRatings = false;
+      srcWraps.forEach(wrap => {
+        if (wrap.querySelectorAll('.src-star.on').length > 0) hasRatings = true;
+      });
+      if (hasRatings) {
+        h += `<div style="margin-top:12px;font-size:10px;font-weight:800;color:#4a7c59;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">Datalähdearvioinnit</div>`;
+        srcWraps.forEach((wrap, i) => {
+          const rowId = wrap.id.replace('src-wrap-', '');
+          const rowEl = document.getElementById('src-row-' + rowId);
+          const firstTextarea = rowEl ? rowEl.querySelector('textarea') : null;
+          const rowLabel = firstTextarea ? (firstTextarea.value.trim() || ('Datalähde ' + (i+1))) : ('Datalähde ' + (i+1));
+          const stars = snapshotStars(rowId);
+          const ownerEl = document.getElementById('extra-owner-' + rowId);
+          const bigpicEl = document.getElementById('extra-bigpicture-' + rowId);
+          const owner = ownerEl ? ownerEl.value.trim() : '';
+          const bigpic = bigpicEl ? bigpicEl.value.trim() : '';
+          if (stars || owner || bigpic) {
+            h += `<div style="margin-bottom:8px;border:1px solid #c8d6c0;border-radius:8px;overflow:hidden;">`;
+            h += `<div style="padding:6px 14px;background:#f0f7f2;font-size:11px;font-weight:700;color:#2d4a35;">${esc(rowLabel)}</div>`;
+            if (owner || bigpic) {
+              h += `<div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:8px 14px;border-top:1px solid #e8f0e8;">`;
+              if (owner) h += `<div><div style="font-size:9px;font-weight:800;color:#4a7c59;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;">Omistaja</div><div style="font-size:11px;">${esc(owner)}</div></div>`;
+              if (bigpic) h += `<div><div style="font-size:9px;font-weight:800;color:#4a7c59;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;">Arvo isossa kuvassa</div><div style="font-size:11px;">${esc(bigpic)}</div></div>`;
+              h += `</div>`;
+            }
+            if (stars) h += stars;
+            h += `</div>`;
+          }
+        });
+      }
+    }
+
+    // Matrix snapshot
+    const matrixSvg = snapshotSvg('ieMatrix');
+    if (matrixSvg) {
+      h += `<div style="margin:16px 0 8px;"><div style="font-size:10px;font-weight:800;color:#4a7c59;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">Arvo-vaiva-matriisi</div>${matrixSvg}</div>`;
+    }
+
+    h += `<div class="preview-badge">Datatuote</div>`;
+    h += pBlock('Tuotteen nimi, kuvaus ja toteutus', gv('dev_desc'));
+    h += pBlock('Laatukriteerit', gv('dev_sla'));
+    h += `<div class="preview-two-col">${pBlock('Sidosryhmät', gv('uc_stakeholders'))}${pBlock('Vaikuttavuusmittarit', gv('uc_metrics'))}</div>`;
+    h += `<div class="preview-two-col">${pBlock('Sisäiset käyttäjät', gv('off_int_users'))}${pBlock('Sisäinen arvolupaus', gv('off_int_value'))}</div>`;
+    h += `<div class="preview-two-col">${pBlock('Ulkoiset asiakkaat', gv('off_ext_users'))}${pBlock('Ulkoinen arvolupaus', gv('off_ext_value'))}</div>`;
+    h += pBlock('Hinnoittelumalli', gv('off_pricing'));
+
+    h += `<div class="preview-footer"><span></span><span>${date}</span></div>`;
+    document.getElementById('previewContent').innerHTML = h;
+  }
+
+
+
+  // ── Impact/Effort Matrix drag logic ──────────────────────
+  (function() {
+    const MARGIN = { left: 60, top: 10, right: 30, bottom: 20 };
+    const W = 330, H = 270; // inner area width/height
+
+    function initMatrix() {
+      const svg = document.getElementById('ieMatrix');
+      const dot = document.getElementById('ieDot');
+      const dotLabel = document.getElementById('ieDotLabel');
+      if (!svg || !dot) return;
+
+      let dragging = false;
+      let svgRect;
+
+      function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+      function toSvgCoords(clientX, clientY) {
+        // Use SVG's native coordinate transform for pixel-perfect 1:1 tracking
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+        return {
+          x: clamp(svgP.x, MARGIN.left + 14, 390 - 14),
+          y: clamp(svgP.y, MARGIN.top  + 14, 280 - 14)
+        };
+      }
+
+      function updateReadout(cx, cy) {
+        const relX = (cx - 60) / 330;
+        const relY = 1 - (cy - 10) / 270;
+
+        const effortTxt  = relX < 0.5 ? 'Vähän' : 'Paljon';
+        const impactTxt  = relY > 0.5 ? 'Korkea' : 'Matala';
+
+        let quad, color;
+        if (relY > 0.5 && relX < 0.5)      { quad = 'korkea arvo · vähän vaivaa'; color = '#2d6e40'; }
+        else if (relY > 0.5 && relX >= 0.5) { quad = 'Suuret projektit';       color = '#b7860b'; }
+        else if (relY <= 0.5 && relX < 0.5) { quad = 'Täytetehtävät';     color = '#888';    }
+        else                                 { quad = 'Resurssisyöppyjä';             color = '#c0392b'; }
+
+        const xEl = document.getElementById('ie_x');
+        const yEl = document.getElementById('ie_y');
+        dot.setAttribute('fill', color === '#888' ? '#aaa' : color === '#c0392b' ? '#e74c3c' : color === '#b7860b' ? '#f39c12' : '#2d6e40');
+        if (xEl) xEl.value = Math.round(cx);
+        if (yEl) yEl.value = Math.round(cy);
+      }
+
+      function moveDot(cx, cy) {
+        dot.setAttribute('cx', cx);
+        dot.setAttribute('cy', cy);
+        updateReadout(cx, cy);
+      }
+
+      // Load saved position
+      const savedX = parseFloat(document.getElementById('ie_x').value) || 143;
+      const savedY = parseFloat(document.getElementById('ie_y').value) || 77;
+      moveDot(savedX, savedY);
+
+      // Dot controlled by star ratings only
+    }
+
+    // Init when DOM ready – retry if SVG not yet rendered
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initMatrix);
+    } else {
+      setTimeout(initMatrix, 50);
+    }
+  })();
+
+  // uc_title field: live-update label and portfolio
+  document.getElementById('uc_title').addEventListener('input', function() {
+    const lbl = document.getElementById('currentProductLabel');
+    if (lbl) lbl.textContent = this.value || 'Nimetön tuote';
+  });
+
+  const EXAMPLES = {
+    kavijat: {
+      uc_title: 'Myymälän kävijälaskuri',
+      uc_challenge: 'Ei tiedetä milloin myymälä on ruuhkainen, henkilöstöä on väärään aikaan väärässä paikassa.',
+      uc_outcome: 'Henkilöstö osataan aikatauluttaa oikein, asiakaspalvelu paranee ruuhkahuipuilla.',
+      uc_stakeholders: 'Myymäläpäällikkö, vuoroesimiehet, HR',
+      uc_metrics: 'Jonotusaika lyhenee 20%, henkilöstökulut optimoituvat 10%',
+      dev_sla: 'Päivittäinen päivitys, data max 24h vanha',
+      dev_desc: 'Kävijälaskuri-datatuote. Yhdistää ovisensoridatan ja kassadatan tuntikohtaiseksi kävijäraportiksi. Toteutettu automaattisena Excel-raporttina joka lähetetään sähköpostilla joka maanantai.',
+      srcRows: [
+        { _section: 'internal', _extra: {name:'Ovisensori', owner:'Myymäläpäällikkö', bigpicture:'Tunnistaa ruuhkahuiput jolloin henkilöstöä tarvitaan enemmän.'}, desc: 'Kävijämäärät tunneittain', source: 'Ovisensori', oblig: 'Ei henkilötietoja', quality: 'Luotettava, päivittyy reaaliaikaisesti', _ratings: {quality:4,coverage:3,integration:4,competitive:3,governance:4,bizimpact:4} },
+        { _section: 'internal', _extra: {name:'Kassajärjestelmä', owner:'Myymäläpäällikkö', bigpicture:'Yhdistää kävijädataan jolloin nähdään konversioaste tunneittain.'}, desc: 'Myyntitapahtumat tunneittain', source: 'Kassajärjestelmä, SQL', oblig: 'Sisäinen käyttö', quality: 'Kattava, päivittyy päivittäin', _ratings: {quality:5,coverage:5,integration:4,competitive:3,governance:5,bizimpact:5} },
+      ]
+    },
+    laskut: {
+      uc_title: 'Laskujen maksuennuste',
+      uc_challenge: 'Kassavirta yllättää, myöhässä olevat laskut huomataan vasta kun on jo liian myöhäistä reagoida.',
+      uc_outcome: 'Taloustiimi näkee tulevat maksuviivästykset viikkoa etukäteen ja voi ryhtyä toimiin ajoissa.',
+      uc_stakeholders: 'Talousjohtaja, kirjanpitäjät, myyntitiimi',
+      uc_metrics: 'Myöhästyneiden laskujen osuus laskee 25%, perintäkulut vähenevät',
+      dev_sla: 'Viikoittainen raportti joka maanantai klo 8',
+      dev_desc: 'Laskujen erääntymisennuste. Listaa seuraavien 30 päivän erääntyvät laskut asiakkaittain ja priorisoi ne maksukäyttäytymishistorian perusteella. Toimitetaan sähköpostiyhteenvetona ja Excel-tiedostona.',
+      srcRows: [
+        { _section: 'internal', _extra: {name:'Laskutusjärjestelmä', owner:'Talousjohtaja', bigpicture:'Mahdollistaa kassavirran ennakoinnin viikkoja etukäteen.'}, desc: 'Avoimet laskut ja eräpäivät', source: 'Laskutusjärjestelmä, API', oblig: 'Sisäinen käyttö', quality: 'Erittäin luotettava, reaaliaikainen', _ratings: {quality:5,coverage:4,integration:5,competitive:2,governance:5,bizimpact:5} },
+        { _section: 'internal', _extra: {name:'Asiakasrekisteri', owner:'Kirjanpitäjä', bigpicture:'Auttaa tunnistamaan toistuvasti myöhässä maksavat asiakkaat.'}, desc: 'Asiakkaiden maksuhistoria', source: 'Asiakasrekisteri, SQL', oblig: 'GDPR, asiakasdata', quality: 'Hyvä, historiadataa 3 vuotta', _ratings: {quality:4,coverage:4,integration:4,competitive:3,governance:3,bizimpact:4} },
+      ]
+    },
+    palautukset: {
+      uc_title: 'Tuotepalautusten analyysi',
+      uc_challenge: 'Tiettyä tuotetta palautetaan paljon mutta syytä ei tiedetä, ongelma huomataan vasta kun se on jo iso.',
+      uc_outcome: 'Tuotepäätökset paranevat, palautuskustannukset laskevat ja asiakastyytyväisyys nousee.',
+      uc_stakeholders: 'Tuotepäällikkö, ostotiimi, asiakaspalvelu',
+      uc_metrics: 'Palautusprosentti laskee 15%, reklamaatioiden käsittelyaika puolittuu',
+      dev_sla: 'Kuukausiraportti, data kuukauden lopusta',
+      dev_desc: 'Palautusanalyysi-datatuote. Kokoaa kassajärjestelmän palautuskirjaukset ja asiakaspalautteet yhteen raporttiin tuotteittain ja syykategorioittain. Kuukausittainen PDF-raportti tuotepäällikölle.',
+      srcRows: [
+        { _section: 'internal', _extra: {name:'Kassajärjestelmä', owner:'Tuotepäällikkö', bigpicture:'Kertoo mitä tuotteita palautetaan eniten ja millä syyllä.'}, desc: 'Palautustapahtumat ja syyt', source: 'Kassajärjestelmä', oblig: 'Sisäinen käyttö', quality: 'Kattava, kirjaus ei aina yhdenmukainen', _ratings: {quality:3,coverage:4,integration:4,competitive:2,governance:4,bizimpact:4} },
+        { _section: 'internal', _extra: {name:'Asiakaspalvelujärjestelmä', owner:'Asiakaspalvelupäällikkö', bigpicture:'Täydentää kassadataa laadullisella tiedolla palautuksen syistä.'}, desc: 'Asiakaspalautteet ja reklamaatiot', source: 'Asiakaspalvelujärjestelmä', oblig: 'GDPR, anonymisointi tarpeen', quality: 'Osittainen, kaikki eivät anna palautetta', _ratings: {quality:2,coverage:2,integration:3,competitive:2,governance:3,bizimpact:3} },
+      ]
+    },
+    saa: {
+      uc_title: 'Sään vaikutus myyntiin',
+      uc_challenge: 'Varastotasot eivät vastaa kysyntää: kylmällä säällä talvituotteita loppuu, lämpimällä jää ylimääräistä.',
+      uc_outcome: 'Varastotilaukset tehdään sääennusteen perusteella, hävikki vähenee ja myynti paranee.',
+      uc_stakeholders: 'Ostopäällikkö, varastopäällikkö, myyntitiimi',
+      uc_metrics: 'Hävikki vähenee 20%, varaston kierto paranee, puuttuvia tuotteita 30% vähemmän',
+      dev_sla: 'Viikoittainen ennuste, päivittyy joka sunnuntai',
+      dev_desc: 'Sää-myyntikorrelatio-tuote. Yhdistää FMI:n sääennusteen ja viimeisen vuoden myyntidatan tuotekohtaiseksi suositukseksi: "ensi viikolla kylmää → tilaa lisää talvituotteita". Toimitetaan ostopäällikölle viikkoraporttina.',
+      srcRows: [
+        { _section: 'open', _extra: {name:'FMI säädata', owner:'Ostopäällikkö', bigpicture:'Mahdollistaa kysynnän ennakoinnin sään perusteella viikkoa etukäteen.'}, desc: 'Lämpötila- ja sadeennuste viikoksi', source: 'FMI avoin data, API', oblig: 'Avoin lisenssi, vapaa käyttö', quality: 'Erittäin luotettava, päivittyy 4x/vrk', _ratings: {quality:5,coverage:4,integration:5,competitive:4,governance:5,bizimpact:3} },
+        { _section: 'internal', _extra: {name:'Kassajärjestelmä', owner:'Ostopäällikkö', bigpicture:'Näyttää korrelaation sään ja myynnin välillä tuotteittain.'}, desc: 'Myyntihistoria tuotteittain päivittäin', source: 'Kassajärjestelmä, SQL', oblig: 'Sisäinen käyttö', quality: 'Kattava, 2 vuoden historia', _ratings: {quality:4,coverage:5,integration:4,competitive:3,governance:5,bizimpact:5} },
+      ]
+    }
+  };
+
+  function loadExample(key) {
+    const ex = EXAMPLES[key];
+    if (!ex) return;
+
+    // Fill text fields
+    ['uc_title','uc_challenge','uc_outcome','uc_stakeholders','uc_metrics','dev_sla','dev_desc'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = ex[id] || '';
+    });
+
+    // Clear and reload src rows
+    ['internal','external','open'].forEach(s => {
+      const el = document.getElementById('srcRows-' + s);
+      if (el) el.innerHTML = '';
+    });
+    srcRowCount = 0;
+    if (ex.srcRows) {
+      ex.srcRows.forEach(r => addSrcRow(r));
+    }
+
+    // Highlight active card, keep banner visible
+    document.querySelectorAll('.example-card').forEach(btn => btn.classList.remove('active'));
+    const activeBtn = document.getElementById('ex-' + key);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    updateProgress();
+    goTo('usecase');
+  }
+
+  function clearProduct() {
+    // Clear text fields only
+    ['uc_title','uc_challenge','uc_outcome','uc_stakeholders','uc_metrics','dev_sla','dev_desc'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    // Clear all textarea/input values in src rows and net rows
+    document.querySelectorAll('.src-row textarea, .src-row input:not([type=hidden]), .src-row-extra input, .src-row-extra textarea').forEach(el => el.value = '');
+    document.querySelectorAll('.net-row textarea').forEach(el => el.value = '');
+    // Clear stars
+    document.querySelectorAll('.src-star.on').forEach(s => s.classList.remove('on'));
+    // Remove active state from example cards
+    document.querySelectorAll('.example-card').forEach(btn => btn.classList.remove('active'));
+    updateProgress();
+  }
+
+  let netRowCount = 0;
+
+  function addNetRow(data) {
+    netRowCount++;
+    const id = netRowCount;
+    const d = data || {};
+    const row = document.createElement('div');
+    row.className = 'net-row';
+    row.id = 'net-row-' + id;
+    row.innerHTML = `
+      <div><textarea placeholder="esimerkki: Kumppanin nimi tai organisaatio" oninput="updateProgress()" data-net="partner">${d.partner||''}</textarea></div>
+      <div><textarea placeholder="esimerkki: datanjako, yhteiskehitys, lisensointi" oninput="updateProgress()" data-net="collab">${d.collab||''}</textarea></div>
+      <div><textarea placeholder="esimerkki: Mitä kumpikin osapuoli hyötyy?" oninput="updateProgress()" data-net="value">${d.value||''}</textarea></div>
+      <div><textarea placeholder="esimerkki: NDA, datanjakosopimus, vastuunjako" oninput="updateProgress()" data-net="contracts">${d.contracts||''}</textarea></div>
+      <button class="net-row-delete" onclick="removeNetRow(${id})" title="Poista rivi">✕</button>
+    `;
+    document.getElementById('netRows').appendChild(row);
+    updateProgress();
+  }
+
+  function removeNetRow(id) {
+    const row = document.getElementById('net-row-' + id);
+    if (row) row.remove();
+    updateProgress();
+  }
+
+  function getNetRows() {
+    const rows = document.querySelectorAll('.net-row');
+    return Array.from(rows).map(row => ({
+      partner:   row.querySelector('[data-net="partner"]')?.value.trim() || '',
+      collab:    row.querySelector('[data-net="collab"]')?.value.trim() || '',
+      value:     row.querySelector('[data-net="value"]')?.value.trim() || '',
+      contracts: row.querySelector('[data-net="contracts"]')?.value.trim() || '',
+    }));
+  }
+
+  // Init table header (columns)
+  initTable();
+
+</script>
+</body>
+</html>

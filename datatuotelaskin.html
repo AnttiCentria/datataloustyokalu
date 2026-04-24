@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datatuotteen arvolaskin</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --ink: #0f1a14;
+  --paper: #f5f2eb;
+  --green: #1a6b3a;
+  --green-light: #e8f4ee;
+  --green-mid: #2d8a52;
+  --red: #c0392b;
+  --red-light: #fdf0ee;
+  --blue: #1a4a7a;
+  --blue-light: #e8f0f8;
+  --gold: #b8860b;
+  --border: #d4cfc4;
+  --muted: #7a7060;
+  --card: #ffffff;
+  --mono: 'DM Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+  background: var(--ink);
+  padding: 18px 28px;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.header h1 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -.02em;
+}
+.header h1 span { color: #4ade80; }
+.header-sub {
+  font-size: 15px;
+  color: #6b7280;
+  font-weight: 400;
+  font-family: var(--mono);
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 0;
+  min-height: auto;
+}
+
+/* LEFT PANEL */
+.left {
+  padding: 24px 28px;
+  border-right: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* RIGHT PANEL */
+.right {
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #faf9f5;
+}
+
+/* SECTION LABEL */
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  font-family: var(--mono);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.sec-label {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+
+/* BENEFIT CARDS */
+.benefits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.benefit-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color .15s;
+}
+.benefit-card:focus-within { border-color: var(--green); }
+
+.benefit-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid #f0ece4;
+}
+.benefit-header:hover { background: #faf9f5; }
+
+.benefit-name {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--sans);
+  color: var(--ink);
+  min-width: 0;
+}
+.benefit-name::placeholder { color: #bbb; font-weight: 400; }
+
+.type-toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.type-btn {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border: none;
+  cursor: pointer;
+  font-family: var(--sans);
+  background: #f5f2eb;
+  color: #aaa;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.type-btn:hover { background: #ede9e0; color: #666; }
+.type-btn.active-vahvistaa {
+  background: var(--green-light);
+  color: var(--green);
+}
+.type-btn.active-uusi {
+  background: var(--blue-light);
+  color: var(--blue);
+}
+
+.rm-btn {
+  background: none;
+  border: none;
+  color: #ccc;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 2px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.rm-btn:hover { color: var(--red); }
+
+.chevron {
+  font-size: 14px;
+  color: #aaa;
+  flex-shrink: 0;
+  transition: transform .2s;
+}
+.chevron.open { transform: rotate(180deg); }
+
+.benefit-body {
+  padding: 12px;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.benefit-body.open { display: flex; }
+
+/* VALUE ROWS */
+.value-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.value-field label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 4px;
+}
+.value-input {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--mono);
+  color: var(--ink);
+  background: #faf9f5;
+  outline: none;
+  transition: border-color .15s;
+}
+.value-input:focus { border-color: var(--green); background: #fff; }
+
+/* Vahvistaa = show before/after, Uusi = show single value */
+.vahvistaa-fields { display: none; }
+.uusi-fields { display: none; }
+.vahvistaa .vahvistaa-fields { display: contents; }
+.uusi .uusi-fields { display: contents; }
+
+.benefit-note {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 14px;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: #faf9f5;
+  outline: none;
+  resize: none;
+  min-height: 44px;
+  transition: border-color .15s;
+}
+.benefit-note:focus { border-color: var(--green); background: #fff; }
+
+/* SUMMARY ROW */
+.benefit-summary {
+  padding: 7px 12px;
+  border-top: 1px solid #f0ece4;
+  font-size: 15px;
+  font-family: var(--mono);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sum-val { font-weight: 600; }
+.sum-val.pos { color: var(--green); }
+.sum-val.neg { color: var(--red); }
+.sum-val.new { color: var(--blue); }
+.sum-sep { color: #ccc; }
+
+/* ADD BENEFIT */
+.add-benefit-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: none;
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 700;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: all .15s;
+  width: 100%;
+}
+.add-benefit-btn:hover {
+  border-color: var(--green);
+  background: var(--green-light);
+}
+
+/* RIGHT PANEL CARDS */
+.r-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.r-card-head {
+  padding: 10px 14px;
+  border-bottom: 1.5px solid var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.r-card-head .total {
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--red);
+  letter-spacing: -.02em;
+}
+.r-card-body { padding: 10px 14px; }
+
+/* COST ROWS */
+.cost-rows { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+.cost-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cost-label {
+  flex: 1;
+  font-size: 14px;
+  border: none;
+  border-bottom: 1px solid #e8e4dc;
+  padding: 3px 2px;
+  font-family: var(--sans);
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+  min-width: 0;
+}
+.cost-label::placeholder { color: #ccc; }
+.cost-amount {
+  width: 90px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--mono);
+  text-align: right;
+  background: #faf9f5;
+  outline: none;
+  color: var(--ink);
+}
+.cost-amount:focus { border-color: var(--red); background: #fff; }
+.ex-chip {
+  font-size:15px;color:var(--muted);background:#f5f2eb;
+  border:1px solid var(--border);border-radius:12px;
+  padding:2px 8px;cursor:pointer;font-family:var(--sans);
+  transition:all .1s;
+}
+.ex-chip:hover { background:var(--green-light);color:var(--green);border-color:#b8ddc8; }
+.cost-rm {
+  background: none;
+  border: none;
+  color: #ddd;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.cost-rm:hover { color: var(--red); }
+
+.add-cost-btn {
+  background: none;
+  border: 1px dashed #ddd;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 15px;
+  color: var(--red);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-weight: 600;
+}
+.add-cost-btn:hover { border-color: var(--red); background: var(--red-light); }
+
+/* MONTHS INPUT */
+.months-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+.months-input {
+  width: 60px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--mono);
+  text-align: center;
+  background: #faf9f5;
+  outline: none;
+}
+.months-input:focus { border-color: var(--green); }
+.months-label { font-size: 14px; color: var(--muted); }
+
+/* KPI ROW */
+.kpi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.kpi {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.kpi-label {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.kpi-value {
+  font-size: 20px;
+  font-weight: 700;
+  font-family: var(--mono);
+  letter-spacing: -.03em;
+}
+.kpi-value.pos { color: var(--green); }
+.kpi-value.neg { color: var(--red); }
+.kpi-value.neu { color: var(--blue); }
+
+/* BREAK-EVEN CARD */
+.be-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.be-head {
+  padding: 10px 14px;
+  border-bottom: 1.5px solid var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.be-status {
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.be-status.good { color: var(--green); }
+.be-status.warn { color: var(--gold); }
+.be-status.bad { color: var(--red); }
+.be-chart { padding: 12px 14px 8px; }
+.be-chart svg { width: 100%; height: 130px; display: block; }
+.be-legend {
+  padding: 0 14px 10px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.be-leg {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.be-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* DIFF TABLE */
+.diff-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  cursor: pointer;
+  user-select: none;
+  border-top: 1.5px solid var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: #faf9f5;
+}
+.diff-toggle:hover { background: var(--green-light); color: var(--green); }
+.diff-body { display: none; overflow-x: auto; }
+.diff-body.open { display: block; }
+.diff-table { width: 100%; border-collapse: collapse; font-size: 15px; font-family: var(--mono); }
+.diff-table th {
+  background: var(--green-light);
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  text-align: left;
+  border-bottom: 1.5px solid #b8ddc8;
+}
+.diff-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #f0ece4;
+  vertical-align: middle;
+}
+.diff-table tr:last-child td { border-bottom: none; }
+.diff-table tr.total-row td { background: var(--green-light); font-weight: 700; font-size: 14px; }
+.diff-table tr.cost-row td { background: var(--red-light); }
+.diff-table tr.roi-row td { background: var(--green-light); font-weight: 700; font-size: 14px; }
+td.pos { color: var(--green); font-weight: 600; }
+td.neg { color: var(--red); font-weight: 600; }
+td.neu { color: var(--blue); font-weight: 600; }
+
+
+@media print {
+  /* Hide all interactive + left panel */
+  .left,
+  button,
+  textarea,
+  input,
+  .header-sub,
+  .catalog-picker,
+  #catalog-picker {
+    display: none !important;
+  }
+
+  body { background: #fff; font-size: 15px; }
+  .header {
+    padding: 10px 20px;
+    background: #0f1a14 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Right panel full width, 2 cols */
+  .layout { display: block; }
+  .right {
+    width: 100%;
+    padding: 12px 20px;
+    background: #fff;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .kpi-row { grid-column: 1 / -1; }
+  .be-card { grid-column: 1 / -1; }
+  #hours-card { grid-column: 1 / -1; }
+  .r-card, .be-card, .kpi-row { break-inside: avoid; }
+
+  /* Bottom analysis: side by side */
+  .analysis-bottom {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    page-break-before: always;
+  }
+  .diff-table { font-size: 14px; }
+  .diff-table th { background: #e8f4ee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .diff-table tr.total-row td { background: #e8f4ee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .diff-table tr.cost-row td { background: #fdf0ee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .diff-table tr.roi-row td { background: #e8f4ee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* Sub-rows readable */
+  .diff-table tr[style*="fafaf7"] td { background: #fafaf7 !important; }
+
+  @page { margin: 12mm; size: A4; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Datatuotteen <span>arvolaskin</span></h1>
+  <span class="header-sub">Laske datatuotteen arvo rahassa ja ajassa</span>
+  <button onclick="openPrintView()" style="margin-left:auto;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);color:#fff;font-family:var(--sans);font-size:15px;font-weight:700;padding:6px 14px;border-radius:7px;cursor:pointer;transition:all .15s"
+    onmouseover="this.style.background='rgba(255,255,255,.22)'" onmouseout="this.style.background='rgba(255,255,255,.12)'">
+    ⬇ Tallenna PDF
+  </button>
+</div>
+
+<div class="layout">
+
+  <!-- LEFT: HYÖDYT -->
+  <div class="left">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span class="step-badge">1</span><span style="font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Tuotteen hyödyt</span></div>
+      <div class="benefits-list" id="benefits-list"></div>
+      <div id="print-benefits" style="display:none"></div>
+      <!-- KATALOGI PICKER -->
+      <div id="catalog-picker" style="display:none;margin-top:10px;background:#fff;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08)">
+        <div style="padding:8px 12px;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid #f0ece4;display:flex;justify-content:space-between;align-items:center">
+          Lisää hyöty
+          <button onclick="closeCatalog()" style="border:none;background:none;color:#ccc;cursor:pointer;font-size:16px;padding:0;line-height:1">×</button>
+        </div>
+        <div id="catalog-list" style="display:flex;flex-direction:column"></div>
+      </div>
+      <button class="add-benefit-btn" onclick="openCatalog()" style="margin-top:10px">
+        + Lisää hyöty
+      </button>
+    </div>
+
+    <!-- ANALYYSITAULUKOT -->
+    <div style="margin-top:20px">
+<div style="display:flex;flex-direction:column;gap:0;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card)">
+
+  <div style="border-bottom:1.5px solid var(--border)">
+    <div style="padding:12px 20px 8px;font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">Hyötykohtainen vertailu</div>
+    <table class="diff-table">
+      <thead>
+        <tr>
+          <th style="width:40%">Hyöty</th>
+          <th>Tyyppi</th>
+          <th>€ / v</th>
+          <th>h / v</th>
+        </tr>
+      </thead>
+      <tbody id="diff-tbody"></tbody>
+    </table>
+  </div>
+
+  <div>
+    <div style="padding:12px 20px 8px;font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">Nettohyöty vuosittain</div>
+    <table class="diff-table">
+      <thead>
+        <tr>
+          <th>Vuosi</th>
+          <th>Hyöty kert.</th>
+          <th>Kulut kert.</th>
+          <th>Netto kert.</th>
+        </tr>
+      </thead>
+      <tbody id="yearly-tbody"></tbody>
+    </table>
+  </div>
+
+</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: KUSTANNUKSET + LASKENTA -->
+  <div class="right">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span class="step-badge">2</span><span style="font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Investointi &amp; tulokset</span></div>
+
+    <!-- KPI -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">Vuosihyöty</div>
+        <div class="kpi-value pos" id="kpi-benefit">€0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Nettohyöty</div>
+        <div class="kpi-value" id="kpi-roi">€0</div>
+      </div>
+    </div>
+
+    <!-- INVESTOINNIN KUSTANNUKSET: yksi kortti -->
+    <div class="r-card">
+      <div class="r-card-head" style="font-size:15px">
+        Investoinnin kustannukset
+      </div>
+
+      <div style="border-bottom:1.5px solid var(--border)">
+        <div style="padding:10px 14px;border-bottom:1px solid #f0ece4">
+          <div style="font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between">
+            🔨 Kertaluonteiset
+            <span style="font-family:var(--mono);font-size:15px;font-weight:700;color:var(--red)" id="onetime-total"></span>
+            <span id="total-costs-label" style="display:none"></span>
+          </div>
+          <div class="cost-rows" id="onetime-rows"></div>
+          <button class="add-cost-btn" onclick="addCost('onetime')" style="margin-top:6px">+ Lisää oma meno</button>
+          <div style="margin-top:8px;margin-bottom:2px;font-size:16px;font-weight:700;color:#bbb;letter-spacing:.08em;text-transform:uppercase">tai valitse esimerkki</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <button onclick="addCostWithLabel('onetime','Henkilöstökulu')" class="ex-chip">Henkilöstökulu</button>
+            <button onclick="addCostWithLabel('onetime','Ohjelmistokustannus')" class="ex-chip">Ohjelmistokustannus</button>
+            <button onclick="addCostWithLabel('onetime','Kone- ja laitteisto')" class="ex-chip">Kone- ja laitteisto</button>
+            <button onclick="addCostWithLabel('onetime','Ulkopuoliset palvelut')" class="ex-chip">Ulkopuoliset palvelut</button>
+            <button onclick="addCostWithLabel('onetime','Konsultointi')" class="ex-chip">Konsultointi</button>
+          </div>
+        </div>
+        <div style="padding:10px 14px">
+          <div style="font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between">
+            🔁 Toistuvat
+            <span style="font-family:var(--mono);font-size:15px;font-weight:700;color:var(--red)" id="recurring-total"></span>
+            <span id="total-recurring-label" style="display:none"></span>
+          </div>
+          <div class="cost-rows" id="recurring-rows"></div>
+          <button class="add-cost-btn" onclick="addCost('recurring')" style="margin-top:6px">+ Lisää oma meno</button>
+          <div style="margin-top:8px;margin-bottom:2px;font-size:16px;font-weight:700;color:#bbb;letter-spacing:.08em;text-transform:uppercase">tai valitse esimerkki</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <button onclick="addCostWithLabel('recurring','Ylläpitokustannus')" class="ex-chip">Ylläpitokustannus</button>
+            <button onclick="addCostWithLabel('recurring','Ohjelmistolisenssi')" class="ex-chip">Ohjelmistolisenssi</button>
+            <button onclick="addCostWithLabel('recurring','Tuki ja huolto')" class="ex-chip">Tuki ja huolto</button>
+            <button onclick="addCostWithLabel('recurring','Henkilöstökulu')" class="ex-chip">Henkilöstökulu</button>
+            <button onclick="addCostWithLabel('recurring','Pilvi-infrastruktuuri')" class="ex-chip">Pilvi-infrastruktuuri</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:10px 14px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase">⏳ Käyttöönotto</span>
+        <input type="number" class="months-input" id="project-months" value="0" min="0" max="60"
+          oninput="calc()" style="width:52px">
+        <span class="months-label">kk ennen hyötyjä</span>
+      </div>
+    </div>
+
+    <!-- BREAK-EVEN -->
+    <div class="be-card">
+      <div class="be-head">
+        Break-even
+        <span class="be-status" id="be-status">—</span>
+      </div>
+      <div class="be-chart">
+        <svg id="be-svg" viewBox="0 0 300 130" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="be-legend">
+        <div class="be-leg"><div class="be-dot" style="background:var(--red)"></div>Kustannukset</div>
+        <div class="be-leg"><div class="be-dot" style="background:var(--green)"></div>Kumulat. hyöty</div>
+      </div>
+    </div>
+
+    <!-- AIKAETU -->
+    <div class="r-card" id="hours-card" style="display:none">
+      <div class="r-card-head">
+        ⏱ Aikaetu yhteensä
+        <span style="font-family:var(--mono);font-size:15px" id="hours-saved">0h</span>
+      </div>
+      <div style="padding:10px 14px 6px">
+        <svg id="hours-svg" viewBox="0 0 280 120" style="width:100%;height:120px;display:block"></svg>
+      </div>
+      <div id="hours-legend" style="padding:0 14px 10px;display:flex;flex-direction:column;gap:3px"></div>
+    </div>
+
+  </div>
+</div>
+
+
+
+<script>
+// ── KATALOGI ───────────────────────────────────────────────────────
+const CATALOG = [
+  { id:'oma', icon:'✦', label:'Oma kategoria', type:'vahvistaa',
+    hint:'' },
+  { id:'hyodyllisyys', icon:'💡', label:'Hyödyllisyys käyttäjälle', type:'uusi',
+    hint:'arvokkaan datan tai palvelun tarjoaminen matalalla kynnyksellä · osa sisällöstä ilmaiseksi saatavilla · käyttäjien ongelmanratkaisu datan avulla · itsepalvelutyökalut jotka vähentävät yhteydenottoja · datan avulla parantuva käyttäjäkokemus' },
+  { id:'prosessit', icon:'⚙️', label:'Prosessien tehostaminen', type:'vahvistaa',
+    hint:'sisäisten kustannusten vähentäminen datan avulla · manuaalisten työvaiheiden automatisointi · päällekkäisten prosessien poistaminen · läpimenoaikojen lyhentäminen · resurssien kohdentaminen tehokkaammin datan perusteella' },
+  { id:'ydintoiminta', icon:'🏗️', label:'Ydintoiminnan vahvistaminen', type:'uusi',
+    hint:'datan avaaminen tukee epäsuorasti ydintoimintaa · ekosysteemin tai standardin rakentaminen · kumppaneiden ja kehittäjien houkutteleminen · datan jakaminen luo verkostovaikutuksen · avoimen datan avulla kasvatetaan markkinan kokoa' },
+  { id:'uskollisuus', icon:'🔒', label:'Asiakasuskollisuus ja sitoutuminen', type:'uusi',
+    hint:'datan avulla asiakkaat sitoutuvat palveluun syvemmin · personoitu kokemus lisää pysyvyyttä · asiakkaan oma data lukitsee heidät palveluun · vaihtamiskustannus kasvaa kun dataa kertyy · asiakastyytyväisyyden mittaaminen ja parantaminen datan avulla' },
+];
+
+// ── STATE ──────────────────────────────────────────────────────────
+let benefits = [];
+let costs = { onetime: [], recurring: [] };
+let uid = 0;
+
+// ── FORMAT ─────────────────────────────────────────────────────────
+const fmt = n => {
+  if(!n || isNaN(n)) return '€0';
+  const a = Math.abs(n), s = n < 0 ? '-' : '';
+  return a >= 1e6 ? s+'€'+(a/1e6).toFixed(2)+'M'
+       : a >= 1e3 ? s+'€'+(a/1e3).toFixed(2)+'K'
+       : s+'€'+(a % 1 === 0 ? Math.round(a) : a.toFixed(2));
+};
+const fmtH = h => h ? Math.round(h)+'h' : '—';
+const ge = id => document.getElementById(id);
+const moVal = i => i.freq==='yr' ? (i.val||0)/12 : (i.val||0);
+
+// ── BENEFITS ───────────────────────────────────────────────────────
+function openCatalog() {
+  const picker = ge('catalog-picker');
+  const list = ge('catalog-list');
+  if(!picker || !list) return;
+  const usedIds = new Set(benefits.map(b => b.catalogId).filter(Boolean));
+  const suggestions = CATALOG.filter(c => c.id !== 'oma');
+  const oma = CATALOG.find(c => c.id === 'oma');
+
+  const renderRow = (cat) => {
+    const used = usedIds.has(cat.id) && cat.id !== 'oma';
+    return `<div onclick="${used ? '' : `pickCatalog('${cat.id}')`}"
+      style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid #f5f2eb;cursor:${used?'default':'pointer'};opacity:${used?.5:1};transition:background .1s"
+      onmouseover="if(!${used})this.style.background='#faf9f5'" onmouseout="this.style.background=''">
+      <span style="font-size:18px;flex-shrink:0;margin-top:1px">${cat.icon}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:16px;font-weight:700;font-family:var(--sans);color:var(--ink);margin-bottom:2px">${cat.label}${used?' ✓':''}</div>
+        ${cat.hint ? `<div style="font-size:16px;color:var(--muted);line-height:1.4">${cat.hint.split(' · ').slice(0,2).join(' · ')}</div>` : ''}
+      </div>
+    </div>`;
+  };
+
+  list.innerHTML =
+    (oma ? renderRow(oma) : '') +
+    `<div style="padding:6px 14px;font-size:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:#faf9f5;border-bottom:1px solid #f0ece4">Ehdotuksia</div>` +
+    suggestions.map(renderRow).join('');
+  picker.style.display = 'block';
+}
+
+function closeCatalog() {
+  const picker = ge('catalog-picker');
+  if(picker) picker.style.display = 'none';
+}
+
+function pickCatalog(catId) {
+  const cat = CATALOG.find(c => c.id === catId);
+  if(!cat) return;
+  closeCatalog();
+  const b = {
+    id: ++uid, catalogId: cat.id,
+    name: cat.id === 'oma' ? '' : cat.label,
+    type: cat.type,
+    hint: cat.hint,
+    eur_before: 0, eur_after: 0, hrs_before: 0, hrs_after: 0,
+    eur_new: 0, cost_new: 0, hrs_new: 0,
+    hrs_items_new: [], hrs_on: false,
+    note: '', open: true,
+    items_before: [], items_after: [], items_revenue: [], items_cost_new: [],
+    hrs_items_before: [], hrs_items_after: [], hrs_items_new: []
+  };
+  // Pre-populate one empty item row per section so user can type immediately
+  b.items_before.push({label:'', val:0, freq:'mo'});
+  b.items_after.push({label:'', val:0, freq:'mo'});
+  if(b.type === 'uusi') {
+    b.items_revenue.push({label:'', val:0, freq:'mo'});
+  }
+  benefits.push(b);
+  renderBenefits();
+  calc();
+  setTimeout(() => { const inp = ge('bname-'+b.id); if(inp && cat.id==='oma') inp.focus(); }, 50);
+}
+
+function copyBeforeToAfter(id) {
+  const b = benefits.find(b => b.id === id);
+  if(!b || !b.items_before.length) return;
+  // Copy labels from before, set vals to 0 so user fills in new amounts
+  b.items_after = b.items_before.map(it => ({ label: it.label, val: 0 }));
+  recalcBenefitItems(b);
+  renderBenefits();
+  calc();
+}
+
+function addBenefit() {
+  const b = {
+    id: ++uid,
+    name: '',
+    type: 'vahvistaa', // 'vahvistaa' | 'uusi'
+    // vahvistaa: before/after costs
+    eur_before: 0, eur_after: 0,
+    hrs_before: 0, hrs_after: 0, hrs_on: false,
+    hrs_items_before: [], hrs_items_after: [],
+    items_before: [], items_after: [],
+    // uusi: new value
+    eur_new: 0, cost_new: 0, hrs_new: 0,
+    hrs_items_new: [],
+    note: '',
+    open: true
+  };
+  b.items_before.push({label:'', val:0, freq:'mo'});
+  b.items_after.push({label:'', val:0, freq:'mo'});
+  benefits.push(b);
+  renderBenefits();
+  calc();
+  // focus new name input
+  setTimeout(() => {
+    const inp = ge('bname-' + b.id);
+    if(inp) inp.focus();
+  }, 50);
+}
+
+function removeBenefit(id) {
+  benefits = benefits.filter(b => b.id !== id);
+  renderBenefits();
+  calc();
+}
+
+function toggleBenefit(id) {
+  const b = benefits.find(b => b.id === id);
+  if(b) { b.open = !b.open; renderBenefits(); }
+}
+
+function toggleHrs(id, on) {
+  const b = benefits.find(b => b.id === id);
+  if(!b) return;
+  b.hrs_on = on;
+  if(!on) { b.hrs_before = 0; b.hrs_after = 0; b.hrs_new = 0; b.hrs_items_before = []; b.hrs_items_after = []; b.hrs_items_new = []; }
+  renderBenefits(); calc();
+}
+
+function getItemKey(side) {
+  if(side === 'before') return 'items_before';
+  if(side === 'after') return 'items_after';
+  if(side === 'revenue') return 'items_revenue';
+  if(side === 'cost_new') return 'items_cost_new';
+  if(side === 'hrs_before') return 'hrs_items_before';
+  if(side === 'hrs_after') return 'hrs_items_after';
+  if(side === 'hrs_new') return 'hrs_items_new';
+  return 'items_before';
+}
+function addBenefitItem(id, side) {
+  const b = benefits.find(b => b.id === id);
+  if(!b) return;
+  const key = getItemKey(side);
+  if(!b[key]) b[key] = [];
+  b[key].push({label: '', val: 0, freq: 'mo'});
+  renderBenefits(); calc();
+}
+function removeBenefitItem(id, side, ii) {
+  const b = benefits.find(b => b.id === id);
+  if(!b) return;
+  const key = getItemKey(side);
+  if(!b[key]) return;
+  b[key].splice(ii, 1);
+  recalcBenefitItems(b);
+  renderBenefits(); calc();
+}
+function setItemFreq(id, side, ii, freq) {
+  const b = benefits.find(b => b.id === id);
+  if(!b) return;
+  const key = getItemKey(side);
+  if(!b[key]) return;
+  b[key][ii].freq = freq;
+  recalcBenefitItems(b);
+  renderBenefits(); calc();
+}
+
+function setBenefitItem(id, side, ii, field, val) {
+  const b = benefits.find(b => b.id === id);
+  if(!b) return;
+  const key = getItemKey(side);
+  if(!b[key]) b[key] = [];
+  b[key][ii][field] = field === 'val' ? parseFloat(val)||0 : val;
+  if(field === 'val') {
+    recalcBenefitItems(b);
+    calc(); // no renderBenefits to preserve focus
+  } else {
+    // label change — no re-render needed
+  }
+}
+function recalcBenefitItems(b) {
+  if(b.items_before && b.items_before.length) b.eur_before = b.items_before.reduce((s,i)=>s+moVal(i),0);
+  if(b.items_after && b.items_after.length) b.eur_after = b.items_after.reduce((s,i)=>s+moVal(i),0);
+  if(b.items_revenue && b.items_revenue.length) b.eur_new = b.items_revenue.reduce((s,i)=>s+moVal(i),0);
+  if(b.items_cost_new && b.items_cost_new.length) b.cost_new = b.items_cost_new.reduce((s,i)=>s+moVal(i),0);
+  if(b.hrs_items_before && b.hrs_items_before.length) b.hrs_before = b.hrs_items_before.reduce((s,i)=>s+moVal(i),0);
+  if(b.hrs_items_after && b.hrs_items_after.length) b.hrs_after = b.hrs_items_after.reduce((s,i)=>s+moVal(i),0);
+  if(b.hrs_items_new && b.hrs_items_new.length) b.hrs_new = b.hrs_items_new.reduce((s,i)=>s+(i.val||0),0);
+  updateBenefitSummary(b);
+}
+
+function updateBenefitSummary(b) {
+  const el = ge('bsum-' + b.id);
+  if(!el) return;
+  const val = benefitValue(b);
+  const hrs = benefitHours(b);
+  const valCls = val > 0 ? 'pos' : val < 0 ? 'neg' : '';
+  const grossRev = b.type==='uusi' ? (b.eur_new||0)*12 : 0;
+  let nettoNote = '';
+  if(b.type === 'uusi' && (b.cost_new||0)>0 && grossRev > 0) {
+    nettoNote = ` (tuotto ${fmt(grossRev)}/v − kulut ${fmt((b.cost_new||0)*12)}/v)`;
+  } else if(b.type === 'vahvistaa') {
+    const before = b.items_before.length ? b.items_before.reduce((s,i)=>s+moVal(i),0) : (b.eur_before||0);
+    const after  = b.items_after.length  ? b.items_after.reduce((s,i)=>s+moVal(i),0)  : (b.eur_after||0);
+    if(before > 0 || after > 0) nettoNote = ` (${fmt(before*12)}/v → ${fmt(after*12)}/v)`;
+  }
+  const valStr = val !== 0 ? fmt(Math.abs(val))+'/v'+nettoNote : '';
+  const hrsStr = hrs !== 0 ? fmtH(Math.abs(hrs))+(hrs>0?' vapautuu':' lisääntyy') : '';
+  if(valStr || hrsStr) {
+    el.style.display = 'flex';
+    el.innerHTML =
+      (valStr ? `<span class="sum-val ${b.type==='uusi'?'new':valCls}">${b.type==='uusi'?'+':val>0?'▼ Säästö ':'▲ Lisäkulu '}${valStr}</span>` : '') +
+      (valStr && hrsStr ? '<span class="sum-sep">·</span>' : '') +
+      (hrsStr ? `<span class="sum-val" style="color:var(--muted)">${hrsStr}</span>` : '');
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function setType(id, type) {
+  const b = benefits.find(b => b.id === id);
+  if(!b || b.type === type) return;
+  b.type = type;
+  renderBenefits();
+  calc();
+}
+
+function setField(id, field, val) {
+  const b = benefits.find(b => b.id === id);
+  if(!b) return;
+  b[field] = field === 'name' || field === 'note' ? val : (parseFloat(val) || 0);
+  if(field !== 'name' && field !== 'note') calc();
+  if(field === 'name') updateDiff();
+}
+
+function benefitValue(b) {
+  // Returns annual € value (positive = good)
+  if(b.type === 'uusi') return (b.eur_new - (b.cost_new||0)) * 12;
+  // Use items sum if items exist
+  const before = b.items_before.length ? b.items_before.reduce((s,i)=>s+moVal(i),0) : b.eur_before;
+  const after  = b.items_after.length  ? b.items_after.reduce((s,i)=>s+moVal(i),0)  : b.eur_after;
+  return (before - after) * 12; // savings
+}
+
+function benefitHours(b) {
+  if(!b.hrs_on) return 0;
+  if(b.type === 'uusi') {
+    const v = (b.hrs_items_new||[]).length
+      ? (b.hrs_items_new||[]).reduce((s,i)=>s+(i.val||0),0)
+      : b.hrs_new;
+    return v * 12;
+  }
+  const before = (b.hrs_items_before||[]).length
+    ? (b.hrs_items_before||[]).reduce((s,i)=>s+(i.val||0),0)
+    : b.hrs_before;
+  const after = (b.hrs_items_after||[]).length
+    ? (b.hrs_items_after||[]).reduce((s,i)=>s+(i.val||0),0)
+    : b.hrs_after;
+  return (before - after) * 12;
+}
+
+function renderBenefits() {
+  const list = ge('benefits-list');
+  list.innerHTML = '';
+  benefits.forEach(b => {
+    const val = benefitValue(b);
+    const hrs = benefitHours(b);
+    const valCls = val > 0 ? 'pos' : val < 0 ? 'neg' : '';
+    const grossRev = b.type==='uusi' ? (b.eur_new||0)*12 : 0;
+    let nettoNote = '';
+    if(b.type === 'uusi' && (b.cost_new||0)>0 && grossRev > 0) {
+      nettoNote = ` (tuotto ${fmt(grossRev)}/v − kulut ${fmt((b.cost_new||0)*12)}/v)`;
+    } else if(b.type === 'vahvistaa') {
+      const before = b.items_before.length ? b.items_before.reduce((s,i)=>s+moVal(i),0) : (b.eur_before||0);
+      const after  = b.items_after.length  ? b.items_after.reduce((s,i)=>s+moVal(i),0)  : (b.eur_after||0);
+      if(before > 0 || after > 0) nettoNote = ` (${fmt(before*12)}/v → ${fmt(after*12)}/v)`;
+    }
+    const valStr = val !== 0 ? fmt(Math.abs(val))+'/v'+nettoNote : '';
+    const hrsStr = hrs !== 0 ? fmtH(Math.abs(hrs))+(hrs>0?' vapautuu':' lisääntyy') : '';
+
+    const div = document.createElement('div');
+    div.className = 'benefit-card';
+    div.innerHTML = `
+      <div class="benefit-header" onclick="toggleBenefit(${b.id})">
+        <div class="type-toggle" onclick="event.stopPropagation()" style="flex-shrink:0">
+          <button class="type-btn ${b.type==='vahvistaa'?'active-vahvistaa':''}"
+            onclick="setType(${b.id},'vahvistaa')">⚙️ Säästö</button>
+          <button class="type-btn ${b.type==='uusi'?'active-uusi':''}"
+            onclick="setType(${b.id},'uusi')">🚀 Tulovirta</button>
+        </div>
+        <input class="benefit-name" id="bname-${b.id}"
+          type="text" placeholder="Nimeä hyöty…" value="${esc(b.name)}"
+          onclick="event.stopPropagation()"
+          oninput="setField(${b.id},'name',this.value)">
+        <button class="rm-btn" onclick="event.stopPropagation();removeBenefit(${b.id})">×</button>
+        <span class="chevron ${b.open ? 'open' : ''}">▼</span>
+      </div>
+
+      <div class="benefit-body ${b.open ? 'open' : ''} ${b.type}">
+
+
+
+        <div class="vahvistaa-fields" style="display:${b.type==='vahvistaa'?'block':'none'}">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+
+            <!-- ENNEN -->
+            <div>
+              <div style="font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between">
+                Nykykulut
+                <span style="font-family:var(--mono);font-size:15px;color:var(--red)" id="sum-before-${b.id}">${b.items_before.length?fmt(b.items_before.reduce((s,i)=>s+moVal(i),0))+'/ kk':''}</span>
+              </div>
+              ${b.items_before.map((it,ii)=>`
+                <div style="display:flex;gap:5px;align-items:center;margin-bottom:4px">
+                  <input type="text" placeholder="esim. manuaalinen raportointi, lisenssi, konsulttityö…" value="${esc(it.label||'')}"
+                    style="flex:1;font-size:15px;border:none;border-bottom:1px solid #e8e4dc;padding:2px 3px;font-family:var(--sans);background:transparent;outline:none;color:var(--ink)"
+                    onchange="setBenefitItem(${b.id},'before',${ii},'label',this.value)">
+                  <div style="display:flex;border:1.5px solid var(--border);border-radius:6px;overflow:hidden;flex-shrink:0">
+                    <button onclick="setItemFreq(${b.id},'before',${ii},'mo')"
+                      style="font-size:15px;font-weight:700;padding:2px 5px;border:none;cursor:pointer;font-family:var(--sans);${it.freq!=='yr'?'background:var(--red);color:#fff':'background:#f5f2eb;color:#aaa'}">kk</button>
+                    <button onclick="setItemFreq(${b.id},'before',${ii},'yr')"
+                      style="font-size:15px;font-weight:700;padding:2px 5px;border:none;cursor:pointer;font-family:var(--sans);${it.freq==='yr'?'background:var(--red);color:#fff':'background:#f5f2eb;color:#aaa'}">v</button>
+                  </div>
+                  <input type="number" placeholder="${it.freq==='yr'?'€/v':'€/kk'}" value="${it.val||''}"
+                    style="width:72px;font-size:16px;font-weight:600;font-family:var(--mono);border:1.5px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;outline:none;background:#faf9f5"
+                    oninput="setBenefitItem(${b.id},'before',${ii},'val',this.value)"
+                    onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--border)'">
+                  <button onclick="removeBenefitItem(${b.id},'before',${ii})" style="border:none;background:none;color:#ddd;cursor:pointer;font-size:16px;padding:0">×</button>
+                </div>`).join('')}
+              <div style="display:flex;gap:6px;margin-top:4px">
+                <button onclick="addBenefitItem(${b.id},'before')"
+                  style="font-size:16px;color:var(--red);background:none;border:1px dashed #f5c6c6;border-radius:5px;padding:2px 8px;cursor:pointer;font-family:var(--sans)">+ Lisää meno</button>
+              </div>
+            </div>
+
+            <!-- JÄLKEEN -->
+            <div>
+              <div style="font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:6px">
+                Uudet kulut
+                ${b.items_before.length ? `<button onclick="copyBeforeToAfter(${b.id})" title="Kopioi nykykulujen rivit pohjaksi"
+                  style="font-size:15px;color:var(--muted);background:#f0ece4;border:none;border-radius:4px;padding:1px 6px;cursor:pointer;font-family:var(--sans);font-weight:600">↓ Kopioi</button>` : ''}
+                <span style="margin-left:auto;font-family:var(--mono);font-size:15px;color:var(--green)" id="sum-after-${b.id}">${b.items_after.length?fmt(b.items_after.reduce((s,i)=>s+moVal(i),0))+'/ kk':''}</span>
+              </div>
+              ${b.items_after.map((it,ii)=>`
+                <div style="display:flex;gap:5px;align-items:center;margin-bottom:4px">
+                  <input type="text" placeholder="esim. uusi lisenssi, ylläpito, koulutus…" value="${esc(it.label||'')}"
+                    style="flex:1;font-size:15px;border:none;border-bottom:1px solid #e8e4dc;padding:2px 3px;font-family:var(--sans);background:transparent;outline:none;color:var(--ink)"
+                    onchange="setBenefitItem(${b.id},'after',${ii},'label',this.value)">
+                  <div style="display:flex;border:1.5px solid var(--border);border-radius:6px;overflow:hidden;flex-shrink:0">
+                    <button onclick="setItemFreq(${b.id},'after',${ii},'mo')"
+                      style="font-size:15px;font-weight:700;padding:2px 5px;border:none;cursor:pointer;font-family:var(--sans);${it.freq!=='yr'?'background:var(--green);color:#fff':'background:#f5f2eb;color:#aaa'}">kk</button>
+                    <button onclick="setItemFreq(${b.id},'after',${ii},'yr')"
+                      style="font-size:15px;font-weight:700;padding:2px 5px;border:none;cursor:pointer;font-family:var(--sans);${it.freq==='yr'?'background:var(--green);color:#fff':'background:#f5f2eb;color:#aaa'}">v</button>
+                  </div>
+                  <input type="number" placeholder="${it.freq==='yr'?'€/v':'€/kk'}" value="${it.val||''}"
+                    style="width:72px;font-size:16px;font-weight:600;font-family:var(--mono);border:1.5px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;outline:none;background:#faf9f5"
+                    oninput="setBenefitItem(${b.id},'after',${ii},'val',this.value)"
+                    onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'">
+                  <button onclick="removeBenefitItem(${b.id},'after',${ii})" style="border:none;background:none;color:#ddd;cursor:pointer;font-size:16px;padding:0">×</button>
+                </div>`).join('')}
+              <div style="display:flex;gap:6px;margin-top:4px">
+                <button onclick="addBenefitItem(${b.id},'after')"
+                  style="font-size:16px;color:var(--green);background:none;border:1px dashed #b8ddc8;border-radius:5px;padding:2px 8px;cursor:pointer;font-family:var(--sans)">+ Lisää meno</button>
+              </div>
+            </div>
+
+          </div>
+          <!-- h/kk item lists -->
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid #f0ece4">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:${b.hrs_on?'8px':'0'}">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none">
+                <input type="checkbox" ${b.hrs_on?'checked':''} onchange="toggleHrs(${b.id},this.checked)"
+                  style="width:14px;height:14px;cursor:pointer;accent-color:var(--green)">
+                <span style="font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${b.hrs_on?'var(--ink)':'var(--muted)'}">Aikaetu h/kk</span>
+              </label>
+            </div>
+            ${b.hrs_on ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div>
+                <div style="font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Nykyiset h/kk</div>
+                ${(b.hrs_items_before||[]).map((it,ii)=>`
+                  <div style="display:flex;gap:5px;align-items:center;margin-bottom:4px">
+                    <input type="text" placeholder="esim. manuaalinen työ, raportointi…" value="${esc(it.label||'')}"
+                      style="flex:1;font-size:15px;border:none;border-bottom:1px solid #e8e4dc;padding:2px 3px;font-family:var(--sans);background:transparent;outline:none"
+                      onchange="setBenefitItem(${b.id},'hrs_before',${ii},'label',this.value)">
+                    <input type="number" placeholder="h/kk" value="${it.val||''}"
+                      style="width:60px;font-size:16px;font-weight:600;font-family:var(--mono);border:1.5px solid var(--border);border-radius:6px;padding:3px 5px;text-align:right;outline:none;background:#faf9f5"
+                      oninput="setBenefitItem(${b.id},'hrs_before',${ii},'val',this.value)"
+                      onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--border)'">
+                    <button onclick="removeBenefitItem(${b.id},'hrs_before',${ii})" style="border:none;background:none;color:#ddd;cursor:pointer;font-size:16px;padding:0">×</button>
+                  </div>`).join('')}
+                <button onclick="addBenefitItem(${b.id},'hrs_before')"
+                  style="font-size:16px;color:var(--muted);background:none;border:1px dashed #ddd;border-radius:5px;padding:2px 8px;cursor:pointer;font-family:var(--sans);margin-top:4px">+ Lisää</button>
+              </div>
+              <div>
+                <div style="font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Uudet h/kk</div>
+                ${(b.hrs_items_after||[]).map((it,ii)=>`
+                  <div style="display:flex;gap:5px;align-items:center;margin-bottom:4px">
+                    <input type="text" placeholder="esim. automatisoitu prosessi…" value="${esc(it.label||'')}"
+                      style="flex:1;font-size:15px;border:none;border-bottom:1px solid #e8e4dc;padding:2px 3px;font-family:var(--sans);background:transparent;outline:none"
+                      onchange="setBenefitItem(${b.id},'hrs_after',${ii},'label',this.value)">
+                    <input type="number" placeholder="h/kk" value="${it.val||''}"
+                      style="width:60px;font-size:16px;font-weight:600;font-family:var(--mono);border:1.5px solid var(--border);border-radius:6px;padding:3px 5px;text-align:right;outline:none;background:#faf9f5"
+                      oninput="setBenefitItem(${b.id},'hrs_after',${ii},'val',this.value)"
+                      onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'">
+                    <button onclick="removeBenefitItem(${b.id},'hrs_after',${ii})" style="border:none;background:none;color:#ddd;cursor:pointer;font-size:16px;padding:0">×</button>
+                  </div>`).join('')}
+                <button onclick="addBenefitItem(${b.id},'hrs_after')"
+                  style="font-size:16px;color:var(--green);background:none;border:1px dashed #b8ddc8;border-radius:5px;padding:2px 8px;cursor:pointer;font-family:var(--sans);margin-top:4px">+ Lisää</button>
+              </div>
+            </div>` : ''}
+          </div>
+        </div>
+
+        <div class="uusi-fields" style="display:${b.type==='uusi'?'block':'none'}">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <!-- TULOT -->
+            <div>
+              <div style="font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between">
+                Tuotot
+                <span style="font-family:var(--mono);font-size:15px" id="sum-rev-${b.id}">${(b.items_revenue||[]).length?'+'+fmt((b.items_revenue||[]).reduce((s,i)=>s+moVal(i),0))+'/kk':b.eur_new?'+'+fmt(b.eur_new)+'/kk':''}</span>
+              </div>
+              ${(b.items_revenue||[]).map((it,ii)=>`
+                <div style="display:flex;gap:5px;align-items:center;margin-bottom:4px">
+                  <input type="text" placeholder="esim. uusi asiakassegmentti, API-myynti, premium-palvelu…" value="${esc(it.label||'')}"
+                    style="flex:1;font-size:15px;border:none;border-bottom:1px solid #dce8f0;padding:2px 3px;font-family:var(--sans);background:transparent;outline:none"
+                    onchange="setBenefitItem(${b.id},'revenue',${ii},'label',this.value)">
+                  <div style="display:flex;border:1.5px solid var(--border);border-radius:6px;overflow:hidden;flex-shrink:0">
+                    <button onclick="setItemFreq(${b.id},'revenue',${ii},'mo')"
+                      style="font-size:15px;font-weight:700;padding:2px 5px;border:none;cursor:pointer;font-family:var(--sans);${it.freq!=='yr'?'background:var(--blue);color:#fff':'background:#f5f2eb;color:#aaa'}">kk</button>
+                    <button onclick="setItemFreq(${b.id},'revenue',${ii},'yr')"
+                      style="font-size:15px;font-weight:700;padding:2px 5px;border:none;cursor:pointer;font-family:var(--sans);${it.freq==='yr'?'background:var(--blue);color:#fff':'background:#f5f2eb;color:#aaa'}">v</button>
+                  </div>
+                  <input type="number" placeholder="${it.freq==='yr'?'€/v':'€/kk'}" value="${it.val||''}"
+                    style="width:72px;font-size:16px;font-weight:600;font-family:var(--mono);border:1.5px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;outline:none;background:#faf9f5"
+                    oninput="setBenefitItem(${b.id},'revenue',${ii},'val',this.value)"
+                    onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--border)'">
+                  <button onclick="removeBenefitItem(${b.id},'revenue',${ii})" style="border:none;background:none;color:#ddd;cursor:pointer;font-size:16px;padding:0">×</button>
+                </div>`).join('')}
+              <button onclick="addBenefitItem(${b.id},'revenue')"
+                style="font-size:16px;color:var(--blue);background:none;border:1px dashed #b8ccdf;border-radius:5px;padding:2px 8px;cursor:pointer;font-family:var(--sans);margin-top:4px">+ Lisää tulo</button>
+            </div>
+            <!-- KULUT -->
+            <div>
+              <div style="font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between">
+                Lisäkulut
+                <span style="font-family:var(--mono);font-size:15px" id="sum-cost-new-${b.id}">${(b.items_cost_new||[]).length?'-'+fmt((b.items_cost_new||[]).reduce((s,i)=>s+moVal(i),0))+'/kk':b.cost_new?'-'+fmt(b.cost_new)+'/kk':''}</span>
+              </div>
+              ${(b.items_cost_new||[]).map((it,ii)=>`
+                <div style="display:flex;gap:5px;align-items:center;margin-bottom:4px">
+                  <input type="text" placeholder="esim. myyntikulut, infrastruktuuri, tukihenkilöstö…" value="${esc(it.label||'')}"
+                    style="flex:1;font-size:15px;border:none;border-bottom:1px solid #f5c6c6;padding:2px 3px;font-family:var(--sans);background:transparent;outline:none"
+                    onchange="setBenefitItem(${b.id},'cost_new',${ii},'label',this.value)">
+                  <div style="display:flex;border:1.5px solid var(--border);border-radius:6px;overflow:hidden;flex-shrink:0">
+                    <button onclick="setItemFreq(${b.id},'cost_new',${ii},'mo')"
+                      style="font-size:15px;font-weight:700;padding:2px 5px;border:none;cursor:pointer;font-family:var(--sans);${it.freq!=='yr'?'background:var(--red);color:#fff':'background:#f5f2eb;color:#aaa'}">kk</button>
+                    <button onclick="setItemFreq(${b.id},'cost_new',${ii},'yr')"
+                      style="font-size:15px;font-weight:700;padding:2px 5px;border:none;cursor:pointer;font-family:var(--sans);${it.freq==='yr'?'background:var(--red);color:#fff':'background:#f5f2eb;color:#aaa'}">v</button>
+                  </div>
+                  <input type="number" placeholder="${it.freq==='yr'?'€/v':'€/kk'}" value="${it.val||''}"
+                    style="width:72px;font-size:16px;font-weight:600;font-family:var(--mono);border:1.5px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;outline:none;background:#faf9f5"
+                    oninput="setBenefitItem(${b.id},'cost_new',${ii},'val',this.value)"
+                    onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--border)'">
+                  <button onclick="removeBenefitItem(${b.id},'cost_new',${ii})" style="border:none;background:none;color:#ddd;cursor:pointer;font-size:16px;padding:0">×</button>
+                </div>`).join('')}
+              <button onclick="addBenefitItem(${b.id},'cost_new')"
+                style="font-size:16px;color:var(--red);background:none;border:1px dashed #f5c6c6;border-radius:5px;padding:2px 8px;cursor:pointer;font-family:var(--sans);margin-top:4px">+ Lisää kulu</button>
+            </div>
+          </div>
+          <!-- Aikaetu with items -->
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid #f0ece4">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:${b.hrs_on?'8px':'0'}">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none">
+                <input type="checkbox" ${b.hrs_on?'checked':''} onchange="toggleHrs(${b.id},this.checked)"
+                  style="width:14px;height:14px;cursor:pointer;accent-color:var(--green)">
+                <span style="font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${b.hrs_on?'var(--ink)':'var(--muted)'}">Aikaetu h/kk</span>
+              </label>
+            </div>
+            ${b.hrs_on ? `<div>
+              ${(b.hrs_items_new||[]).map((it,ii)=>`
+                <div style="display:flex;gap:5px;align-items:center;margin-bottom:4px">
+                  <input type="text" placeholder="esim. asiakaspalvelu, raportointi, analysointi…" value="${esc(it.label||'')}"
+                    style="flex:1;font-size:15px;border:none;border-bottom:1px solid #e8e4dc;padding:2px 3px;font-family:var(--sans);background:transparent;outline:none"
+                    onchange="setBenefitItem(${b.id},'hrs_new',${ii},'label',this.value)">
+                  <input type="number" placeholder="h/kk" value="${it.val||''}"
+                    style="width:60px;font-size:16px;font-weight:600;font-family:var(--mono);border:1.5px solid var(--border);border-radius:6px;padding:3px 5px;text-align:right;outline:none;background:#faf9f5"
+                    oninput="setBenefitItem(${b.id},'hrs_new',${ii},'val',this.value)"
+                    onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'">
+                  <button onclick="removeBenefitItem(${b.id},'hrs_new',${ii})" style="border:none;background:none;color:#ddd;cursor:pointer;font-size:16px;padding:0">×</button>
+                </div>`).join('')}
+              <button onclick="addBenefitItem(${b.id},'hrs_new')"
+                style="font-size:16px;color:var(--green);background:none;border:1px dashed #b8ddc8;border-radius:5px;padding:2px 8px;cursor:pointer;font-family:var(--sans);margin-top:4px">+ Lisää</button>
+            </div>` : ''}
+          </div>
+        </div>
+
+        <textarea class="benefit-note"
+          placeholder="${b.hint ? b.hint.split(' · ').map((h,i)=>(i===0?'Esim: ':' · ')+h).join('') : 'Lisätietoja…'}"
+          oninput="setField(${b.id},'note',this.value)">${esc(b.note)}</textarea>
+      </div>
+
+      <div class="benefit-summary" id="bsum-${b.id}" style="${(valStr||hrsStr)?'':'display:none'}">
+        ${valStr ? `<span class="sum-val ${b.type==='uusi'?'new':valCls}">${b.type==='uusi'?'+':val>0?'▼ Säästö ':'▲ Lisäkulu '}${valStr}</span>` : ''}
+        ${valStr && hrsStr ? '<span class="sum-sep">·</span>' : ''}
+        ${hrsStr ? `<span class="sum-val" style="color:var(--muted)">${hrsStr}</span>` : ''}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+
+  // Update print summary
+  const pb = ge('print-benefits');
+  if(pb) {
+    pb.innerHTML = benefits.length ? `
+      <div style="font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#888;margin-bottom:10px">Tuotteen hyödyt</div>
+      ${benefits.map(b => {
+        const val = benefitValue(b);
+        const typeLabel = b.type==='uusi' ? '🚀 Uusi tulovirta' : '⚙️ Kustannussäästö';
+        const items = b.type==='vahvistaa'
+          ? [...(b.items_before||[]).filter(i=>i.label||i.val).map(i=>({label:'Ennen: '+i.label, val:-moVal(i)*12})),
+             ...(b.items_after||[]).filter(i=>i.label||i.val).map(i=>({label:'Jälkeen: '+i.label, val:moVal(i)*12}))]
+          : [...(b.items_revenue||[]).filter(i=>i.label||i.val).map(i=>({label:'Tuotto: '+i.label, val:moVal(i)*12})),
+             ...(b.items_cost_new||[]).filter(i=>i.label||i.val).map(i=>({label:'Lisäkulu: '+i.label, val:-moVal(i)*12}))];
+        return '<div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #f0ece4">'
+          + '<div style="display:flex;justify-content:space-between;margin-bottom:2px">'
+          + '<span style="font-weight:700;font-size:16px">'+esc(b.name||'—')+'</span>'
+          + '<span style="font-family:var(--mono);font-size:16px;font-weight:700;color:'+(val>0?'var(--green)':'var(--red)')+'">'+( val>0?'+':'')+fmt(val)+'/v</span>'
+          + '</div>'
+          + '<div style="font-size:15px;color:#999;margin-bottom:4px">'+typeLabel+'</div>'
+          + items.map(i=>'<div style="display:flex;justify-content:space-between;font-size:16px;padding:1px 0 1px 10px;color:#666">'
+            + '<span>'+esc(i.label)+'</span>'
+            + '<span style="font-family:var(--mono);color:'+(i.val>0?'var(--green)':'var(--red)')+'">'+( i.val>0?'+':'')+fmt(Math.abs(i.val))+'/v</span>'
+            + '</div>').join('')
+          + (b.note ? '<div style="font-size:16px;color:#999;font-style:italic;margin-top:3px">'+esc(b.note)+'</div>' : '')
+          + '</div>';
+      }).join('')}
+    ` : '';
+  }
+}
+
+// ── COSTS ──────────────────────────────────────────────────────────
+function addCostWithLabel(type, label) {
+  costs[type].push({ id: ++uid, label, val: 0, freq: 'mo' });
+  renderCosts(type);
+  calc();
+}
+
+function addCost(type) {
+  costs[type].push({ id: ++uid, label: '', val: 0, freq: 'mo' });
+  renderCosts(type);
+  calc();
+}
+
+function removeCost(type, id) {
+  costs[type] = costs[type].filter(c => c.id !== id);
+  renderCosts(type);
+  calc();
+}
+
+function setCostLabel(type, id, v) {
+  const c = costs[type].find(c => c.id === id);
+  if(c) c.label = v;
+}
+
+function setCostFreq(type, id, freq) {
+  const c = costs[type].find(c => c.id === id);
+  if(c) { c.freq = freq; updateCostTotal(type); calc(); renderCosts(type); }
+}
+
+function setCostVal(type, id, v) {
+  const c = costs[type].find(c => c.id === id);
+  if(c) { c.val = parseFloat(v) || 0; updateCostTotal(type); calc(); }
+}
+
+function updateCostTotal(type) {
+  const total = costs[type].reduce((s, c) => s + c.val, 0);
+  const el = ge(type + '-total');
+  const displayTotal = type === 'recurring'
+    ? costs.recurring.reduce((s, c) => s + (c.freq==='yr' ? c.val/12 : c.val), 0)
+    : total;
+  if(el) el.textContent = displayTotal > 0 ? fmt(displayTotal) + (type === 'recurring' ? '/kk' : '') : '';
+  // Update combined label
+  const capex = costs.onetime.reduce((s,c)=>s+c.val,0);
+  const recur = costs.recurring.reduce((s,c)=>s+c.val,0);
+  const lc = ge('total-costs-label');
+  if(lc) lc.textContent = capex > 0 ? fmt(capex) : '€0';
+  const lr = ge('total-recurring-label');
+  if(lr) lr.textContent = recur > 0 ? fmt(recur) : '€0';
+}
+
+function renderCosts(type) {
+  const cont = ge(type + '-rows');
+  if(!cont) return;
+  cont.innerHTML = costs[type].map(c => `
+    <div class="cost-row">
+      <input class="cost-label" type="text" placeholder="esim. kehitystyö, lisenssi, koulutus…"
+        value="${esc(c.label)}"
+        onchange="setCostLabel('${type}',${c.id},this.value)">
+      ${type==='recurring' ? `<div style="display:flex;border:1.5px solid var(--border);border-radius:6px;overflow:hidden;flex-shrink:0">
+        <button onclick="setCostFreq('recurring',${c.id},'mo')"
+          style="font-size:15px;font-weight:700;padding:3px 6px;border:none;cursor:pointer;font-family:var(--sans);${c.freq!=='yr'?'background:var(--red);color:#fff':'background:#f5f2eb;color:#aaa'}">kk</button>
+        <button onclick="setCostFreq('recurring',${c.id},'yr')"
+          style="font-size:15px;font-weight:700;padding:3px 6px;border:none;cursor:pointer;font-family:var(--sans);${c.freq==='yr'?'background:var(--red);color:#fff':'background:#f5f2eb;color:#aaa'}">v</button>
+      </div>` : ''}
+      <input class="cost-amount" type="number"
+        placeholder="${type==='onetime'?'€':c.freq==='yr'?'€/v':'€/kk'}"
+        value="${c.val||''}"
+        oninput="setCostVal('${type}',${c.id},this.value)">
+      <button class="cost-rm" onclick="removeCost('${type}',${c.id})">×</button>
+    </div>
+  `).join('');
+  updateCostTotal(type);
+}
+
+// ── CALC ───────────────────────────────────────────────────────────
+function calc() {
+  const totalBenefit = benefits.reduce((s, b) => s + benefitValue(b), 0);
+  const capex = costs.onetime.reduce((s, c) => s + c.val, 0);
+  const recurringMo = costs.recurring.reduce((s, c) => s + (c.freq==='yr' ? c.val/12 : c.val), 0);
+  const recurringYr = recurringMo * 12;
+  const netRoi = totalBenefit - recurringYr;
+  const months = parseInt(ge('project-months')?.value) || 0;
+
+  // KPIs
+  const kb = ge('kpi-benefit');
+  if(kb) { kb.textContent = (totalBenefit>=0?'+':'')+fmt(totalBenefit); kb.className = 'kpi-value ' + (totalBenefit>0?'pos':totalBenefit<0?'neg':'neu'); }
+
+  const kr = ge('kpi-roi');
+  if(kr) { kr.textContent = fmt(netRoi); kr.className = 'kpi-value ' + (netRoi>0?'pos':netRoi<0?'neg':'neu'); }
+
+  drawBreakEven(totalBenefit, capex, recurringYr, months);
+  updateDiff(totalBenefit, capex, recurringYr, netRoi);
+  // Hours
+  drawHoursChart();
+  // Portaali-tallennus
+  localStorage.setItem('portaali_laskin', JSON.stringify({
+    hyoty: Math.round(totalBenefit),
+    netto: Math.round(netRoi),
+    erimat: benefits.length,
+    paivitetty: Date.now()
+  }));
+}
+
+const PALETTE = ['#1a6b3a','#2471a3','#b8860b','#8e44ad','#16a085','#c0392b','#d35400','#2c3e50'];
+
+function drawHoursChart() {
+  const hBenefits = benefits.filter(b => benefitHours(b) !== 0);
+  const hCard = ge('hours-card');
+  if(!hCard) return;
+  if(!hBenefits.length) { hCard.style.display = 'none'; return; }
+  hCard.style.display = 'block';
+
+  const totalHrs = hBenefits.reduce((s, b) => s + benefitHours(b), 0);
+  const hs = ge('hours-saved');
+  if(hs) {
+    hs.textContent = (totalHrs > 0 ? '+' : '') + Math.round(totalHrs) + 'h/v';
+    hs.style.color = totalHrs > 0 ? 'var(--green)' : 'var(--red)';
+  }
+
+  const svg = ge('hours-svg');
+  const legend = ge('hours-legend');
+  if(!svg) return;
+
+  const W = 280, H = 120;
+  const PAD = { t: 10, r: 10, b: 24, l: 36 };
+  const cw = W - PAD.l - PAD.r;
+  const ch = H - PAD.t - PAD.b;
+  const barW = Math.min(40, cw / hBenefits.length * 0.6);
+  const gap = cw / hBenefits.length;
+  const maxVal = Math.max(...hBenefits.map(b => Math.abs(benefitHours(b)))) * 1.15 || 1;
+  const yS = v => PAD.t + ch - (Math.abs(v) / maxVal) * ch;
+  const yZero = PAD.t + ch;
+
+  let out = '';
+  // Grid
+  for(let i = 0; i <= 3; i++) {
+    const v = maxVal * i / 3;
+    const y = yS(v);
+    out += `<line x1="${PAD.l}" y1="${y}" x2="${W-PAD.r}" y2="${y}" stroke="#f0ece4" stroke-width="1"/>`;
+    out += `<text x="${PAD.l-3}" y="${y+3}" text-anchor="end" font-size="8" fill="#bbb" font-family="DM Mono,monospace">${Math.round(v)}h</text>`;
+  }
+  // Zero line
+  out += `<line x1="${PAD.l}" y1="${yZero}" x2="${W-PAD.r}" y2="${yZero}" stroke="#ddd" stroke-width="1"/>`;
+
+  hBenefits.forEach((b, i) => {
+    const hrs = benefitHours(b);
+    const color = PALETTE[benefits.indexOf(b) % PALETTE.length];
+    const x = PAD.l + gap * i + gap/2 - barW/2;
+    const barH = (Math.abs(hrs) / maxVal) * ch;
+    const barY = yZero - barH;
+    const barColor = hrs >= 0 ? color : 'var(--red)';
+    out += `<rect x="${x}" y="${barY}" width="${barW}" height="${barH}" fill="${barColor}" rx="3" opacity="0.85"/>`;
+    const labelY = barY - 3;
+    out += `<text x="${x + barW/2}" y="${labelY}" text-anchor="middle" font-size="8" font-weight="600" fill="${barColor}" font-family="DM Mono,monospace">${hrs>0?'+':''}${Math.round(hrs)}h</text>`;
+    // X label
+    const name = b.name || ('Hyöty '+(i+1));
+    out += `<text x="${x + barW/2}" y="${H-PAD.b+11}" text-anchor="middle" font-size="7" fill="#999" font-family="DM Sans,monospace">${esc(name.length>8?name.slice(0,7)+'…':name)}</text>`;
+  });
+
+  svg.innerHTML = out;
+
+  // Legend
+  legend.innerHTML = hBenefits.map((b, i) => {
+    const hrs = benefitHours(b);
+    const color = PALETTE[benefits.indexOf(b) % PALETTE.length];
+    const days = Math.round(Math.abs(hrs) / 7.5);
+    return `<div style="display:flex;align-items:center;gap:6px;font-size:16px;font-family:var(--mono)">
+      <div style="width:8px;height:8px;border-radius:2px;background:${color};flex-shrink:0"></div>
+      <span style="flex:1;color:var(--ink);font-family:var(--sans);font-size:15px">${esc(b.name||'Hyöty '+(i+1))}</span>
+      <span style="color:${hrs>=0?'var(--green)':'var(--red)'};">${hrs>=0?'+':''}${Math.round(hrs)}h/v</span>
+      <span style="color:var(--muted)">≈ ${days}pv</span>
+    </div>`;
+  }).join('');
+}
+
+function drawBreakEven(benefit, capex, recurringYr, delayMonths) {
+  const svg = ge('be-svg');
+  const status = ge('be-status');
+  if(!svg) return;
+
+  const W = 300, H = 130;
+  const PAD = { t: 10, r: 10, b: 22, l: 42 };
+  const cw = W - PAD.l - PAD.r, ch = H - PAD.t - PAD.b;
+
+  // No benefit
+  if(benefit <= 0) {
+    svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="11" fill="#ccc" font-family="DM Mono,monospace">Lisää hyötyjä</text>`;
+    if(status) { status.textContent = '—'; status.className = 'be-status'; }
+    return;
+  }
+
+  const netMo = (benefit - recurringYr) / 12;
+  const noInvestment = capex === 0 && recurringYr === 0;
+
+  let beM = null;
+  if(noInvestment) {
+    beM = 0;
+  } else if(netMo > 0) {
+    beM = (capex + (recurringYr / 12) * delayMonths) / netMo + delayMonths;
+  }
+
+  const maxM = beM !== null && beM > 0
+    ? Math.max(Math.ceil(beM * 1.6), 24)
+    : Math.max(36, delayMonths + 12);
+
+  const costAtM = m => capex + (recurringYr / 12) * m;
+  const gainAtM = m => noInvestment ? (benefit/12)*m : (m <= delayMonths ? 0 : (benefit/12)*(m-delayMonths));
+  const maxVal = Math.max(costAtM(maxM), gainAtM(maxM), 1) * 1.1;
+
+  const xS = m => PAD.l + (m / maxM) * cw;
+  const yS = v => PAD.t + ch - (Math.min(v, maxVal) / maxVal) * ch;
+  const Ms = Array.from({length: maxM + 1}, (_, i) => i);
+
+  let out = '';
+
+  // Grid lines
+  for(let i = 0; i <= 3; i++) {
+    const v = maxVal * i / 3;
+    const y = yS(v);
+    out += `<line x1="${PAD.l}" y1="${y}" x2="${W-PAD.r}" y2="${y}" stroke="#f0ece4" stroke-width="1"/>`;
+    out += `<text x="${PAD.l-3}" y="${y+3}" text-anchor="end" font-size="8" fill="#bbb" font-family="DM Mono,monospace">${fmt(v)}</text>`;
+  }
+
+  // X axis labels
+  [0, Math.round(maxM/2), maxM].forEach(m => {
+    out += `<text x="${xS(m)}" y="${H-PAD.b+11}" text-anchor="middle" font-size="8" fill="#bbb" font-family="DM Mono,monospace">${m}kk</text>`;
+  });
+
+  // Delay zone
+  if(delayMonths > 0 && delayMonths < maxM) {
+    out += `<rect x="${xS(0)}" y="${PAD.t}" width="${xS(delayMonths)-xS(0)}" height="${ch}" fill="rgba(184,134,11,.05)"/>`;
+    out += `<line x1="${xS(delayMonths)}" y1="${PAD.t}" x2="${xS(delayMonths)}" y2="${H-PAD.b}" stroke="#b8860b" stroke-width="1" stroke-dasharray="3,2"/>`;
+  }
+
+  // Lines
+  out += `<polyline points="${Ms.map(m => xS(m)+','+yS(costAtM(m))).join(' ')}" fill="none" stroke="var(--red)" stroke-width="2"/>`;
+  out += `<polyline points="${Ms.map(m => xS(m)+','+yS(gainAtM(m))).join(' ')}" fill="none" stroke="var(--green)" stroke-width="2"/>`;
+
+  // Break-even line
+  if(beM !== null && beM > 0 && beM <= maxM) {
+    const bx = xS(beM);
+    out += `<line x1="${bx}" y1="${PAD.t}" x2="${bx}" y2="${H-PAD.b}" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+    out += `<text x="${bx+3}" y="${PAD.t+9}" font-size="8" font-weight="600" fill="var(--blue)" font-family="DM Mono,monospace">${Math.round(beM)}kk</text>`;
+  }
+
+  svg.innerHTML = out;
+
+  // Status
+  if(status) {
+    if(noInvestment || beM === 0) {
+      status.textContent = '✓ Välitön'; status.className = 'be-status good';
+    } else if(beM === null) {
+      status.textContent = 'Ei saavuteta'; status.className = 'be-status bad';
+    } else if(beM <= 12) {
+      status.textContent = `✓ ${Math.round(beM)} kk`; status.className = 'be-status good';
+    } else if(beM <= 24) {
+      status.textContent = `${Math.round(beM)} kk`; status.className = 'be-status warn';
+    } else {
+      status.textContent = `${Math.round(beM)} kk`; status.className = 'be-status bad';
+    }
+  }
+}
+
+function updateDiff(totalBenefit, capex, recurringYr, netRoi) {
+  const tbody = ge('diff-tbody');
+  const ytbody = ge('yearly-tbody');
+  if(!tbody) return;
+  if(totalBenefit === undefined) {
+    totalBenefit = benefits.reduce((s, b) => s + benefitValue(b), 0);
+    capex = costs.onetime.reduce((s, c) => s + c.val, 0);
+    recurringYr = costs.recurring.reduce((s, c) => s + (c.freq==='yr' ? c.val/12 : c.val), 0) * 12;
+    netRoi = totalBenefit - recurringYr;
+  }
+  const months = parseInt(ge('project-months')?.value) || 0;
+
+  // Left table: clean benefit rows only
+  let rows = '';
+  benefits.forEach(b => {
+    const val = benefitValue(b);
+    const hrs = benefitHours(b);
+    const valCls = val > 0 ? 'pos' : val < 0 ? 'neg' : '';
+    const typeLabel = b.type === 'vahvistaa' ? '⚙️ Kustannussäästö' : '🚀 Uusi tulovirta';
+    const before = b.type==='vahvistaa' ? (b.items_before.length ? b.items_before.reduce((s,i)=>s+moVal(i),0) : b.eur_before||0) : null;
+    const after  = b.type==='vahvistaa' ? (b.items_after.length  ? b.items_after.reduce((s,i)=>s+moVal(i),0)  : b.eur_after||0)  : null;
+    // Main benefit row
+    rows += `<tr>
+      <td style="font-weight:700;font-family:var(--sans)">${esc(b.name||'—')}</td>
+      <td style="font-family:var(--sans)">${typeLabel}</td>
+      <td class="${valCls}" style="font-weight:700">${val>0?'+':''}${fmt(val)}/v</td>
+      <td style="color:${hrs>0?'var(--green)':hrs<0?'var(--red)':'#999'}">${hrs !== 0 ? (hrs>0?'+':'')+Math.round(hrs)+'h/v' : '—'}</td>
+    </tr>`;
+    // Sub-rows: items
+    if(b.type === 'vahvistaa') {
+      const allItems = [
+        ...b.items_before.map(it => ({ label: it.label, val: -moVal(it)*12, side: 'before' })),
+        ...b.items_after.map(it => ({ label: it.label, val: moVal(it)*12, side: 'after' })),
+      ];
+      allItems.forEach(it => {
+        if(!it.label && !it.val) return;
+        const iCls = it.side==='before' ? 'neg' : 'pos';
+        const prefix = it.side==='before' ? 'Ennen: ' : 'Jälkeen: ';
+        rows += `<tr style="background:#fafaf7">
+          <td style="padding-left:24px;font-size:16px;color:#888;font-family:var(--sans)">${prefix}${esc(it.label||'—')}</td>
+          <td></td>
+          <td class="${iCls}" style="font-size:16px">${it.side==='before'?'−':'+'}${fmt(Math.abs(it.val))}/v</td>
+          <td></td>
+        </tr>`;
+      });
+    } else {
+      // uusi: revenue items then cost items
+      (b.items_revenue||[]).forEach(it => {
+        if(!it.label && !it.val) return;
+        rows += `<tr style="background:#fafaf7">
+          <td style="padding-left:24px;font-size:16px;color:#888;font-family:var(--sans)">Tuotto: ${esc(it.label||'—')}</td>
+          <td></td>
+          <td class="neu" style="font-size:16px">+${fmt(moVal(it)*12)}/v</td>
+          <td></td>
+        </tr>`;
+      });
+      (b.items_cost_new||[]).forEach(it => {
+        if(!it.label && !it.val) return;
+        rows += `<tr style="background:#fafaf7">
+          <td style="padding-left:24px;font-size:16px;color:#888;font-family:var(--sans)">Lisäkulu: ${esc(it.label||'—')}</td>
+          <td></td>
+          <td class="neg" style="font-size:16px">−${fmt(moVal(it)*12)}/v</td>
+          <td></td>
+        </tr>`;
+      });
+    }
+  });
+  if(benefits.length) {
+    const totHrs = benefits.reduce((s,b)=>s+benefitHours(b),0);
+    rows += `<tr class="total-row">
+      <td style="font-family:var(--sans)">✦ Yhteensä</td><td></td>
+      <td class="${totalBenefit>0?'pos':totalBenefit<0?'neg':''}">${totalBenefit>0?'+':''}${fmt(totalBenefit)}/v</td>
+      <td>${totHrs!==0?(totHrs>0?'+':'')+Math.round(totHrs)+'h/v':'—'}</td>
+    </tr>`;
+  }
+  tbody.innerHTML = rows || `<tr><td colspan="4" style="text-align:center;color:#bbb;padding:16px;font-family:var(--sans)">Lisää hyötyjä</td></tr>`;
+
+  // Right table: yearly ROI breakdown
+  if(!ytbody) return;
+  if(!benefits.length && capex === 0) { ytbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#bbb;padding:16px;font-family:var(--sans)">Lisää hyötyjä ja kustannuksia</td></tr>`; return; }
+
+  let yrows = '';
+  const yrs = Math.max(5, months > 0 ? Math.ceil(months/12) + 3 : 4);
+  let cumBenefit = 0, cumCost = capex;
+  for(let yr = 1; yr <= yrs; yr++) {
+    const moStart = (yr-1)*12, moEnd = yr*12;
+    // Benefit this year (accounting for delay)
+    let benefitYr = 0;
+    for(let mo = moStart; mo < moEnd; mo++) {
+      if(mo >= months) benefitYr += totalBenefit/12;
+    }
+    const costYr = recurringYr + (yr===1 ? capex : 0);
+    const netYr = benefitYr - costYr;
+    cumBenefit += benefitYr;
+    cumCost += recurringYr;
+    const cumNet = cumBenefit - (capex + recurringYr*(yr-1)) - recurringYr;
+    const netCls = netYr >= 0 ? 'pos' : 'neg';
+    const cumCls = (cumBenefit - capex - recurringYr*yr) >= 0 ? 'pos' : 'neg';
+    yrows += `<tr>
+      <td style="font-family:var(--sans)">Vuosi ${yr}</td>
+      <td class="pos">+${fmt(Math.round(benefitYr))}</td>
+      <td class="neg">−${fmt(Math.round(costYr))}</td>
+      <td class="${netCls}" style="font-weight:700">${netYr>=0?'+':''}${fmt(Math.round(netYr))}</td>
+    </tr>`;
+  }
+  ytbody.innerHTML = yrows;
+}
+
+
+
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function openPrintView() {
+  const fmt = n => {
+    if(!n || isNaN(n)) return '€0';
+    const a = Math.abs(n), s = n < 0 ? '-' : '';
+    return a >= 1e6 ? s+'€'+(a/1e6).toFixed(2)+'M'
+         : a >= 1e3 ? s+'€'+(a/1e3).toFixed(2)+'K'
+         : s+'€'+(a%1===0 ? Math.round(a) : a.toFixed(2));
+  };
+  const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const moV = i => i.freq==='yr' ? (i.val||0)/12 : (i.val||0);
+  const bVal = b => b.type==='uusi'
+    ? (b.eur_new - (b.cost_new||0)) * 12
+    : ((b.items_before.length ? b.items_before.reduce((s,i)=>s+moV(i),0) : b.eur_before)
+     - (b.items_after.length  ? b.items_after.reduce((s,i)=>s+moV(i),0)  : b.eur_after)) * 12;
+
+  const totalBenefit = benefits.reduce((s,b)=>s+bVal(b),0);
+  const capex = costs.onetime.reduce((s,c)=>s+c.val,0);
+  const recurringMo = costs.recurring.reduce((s,c)=>s+(c.freq==='yr'?c.val/12:c.val),0);
+  const recurringYr = recurringMo * 12;
+  const netRoi = totalBenefit - recurringYr;
+  const months = parseInt(document.getElementById('project-months')?.value)||0;
+  const netMo = (totalBenefit - recurringYr) / 12;
+  let beM = null;
+  if(capex===0 && recurringYr===0) beM = 0;
+  else if(netMo > 0) beM = (capex + (recurringYr/12)*months) / netMo + months;
+
+  // Build benefit rows
+  const benefitRows = benefits.map(b => {
+    const val = bVal(b);
+    const items = b.type==='vahvistaa'
+      ? [...(b.items_before||[]).filter(i=>i.label||i.val).map(i=>({l:'Ennen: '+i.label, v:-moV(i)*12})),
+         ...(b.items_after||[]).filter(i=>i.label||i.val).map(i=>({l:'Jälkeen: '+i.label, v:moV(i)*12}))]
+      : [...(b.items_revenue||[]).filter(i=>i.label||i.val).map(i=>({l:'Tuotto: '+i.label, v:moV(i)*12})),
+         ...(b.items_cost_new||[]).filter(i=>i.label||i.val).map(i=>({l:'Lisäkulu: '+i.label, v:-moV(i)*12}))];
+    return `<tr>
+      <td style="font-weight:600;padding:8px 12px;border-bottom:1px solid #eee;vertical-align:top">
+        ${esc(b.name||'—')}
+        <div style="font-size:10px;font-weight:400;color:#888;margin-top:2px">${b.type==='uusi'?'🚀 Uusi tulovirta':'⚙️ Kustannussäästö'}</div>
+        ${items.map(i=>`<div style="font-size:10px;color:#666;padding-left:8px;margin-top:2px">· ${esc(i.l)}</div>`).join('')}
+        ${b.note?`<div style="font-size:10px;color:#aaa;font-style:italic;margin-top:3px">${esc(b.note)}</div>`:''}
+      </td>
+      <td style="text-align:right;padding:8px 12px;border-bottom:1px solid #eee;font-family:monospace;font-weight:700;color:${val>0?'#1a6b3a':'#c0392b'};vertical-align:top;white-space:nowrap">
+        ${val>0?'+':''}${fmt(val)}/v
+        ${items.map(i=>`<div style="font-size:10px;font-weight:400;color:${i.v>0?'#2d8a52':'#c0392b'}">${i.v>0?'+':''}${fmt(Math.abs(i.v))}/v</div>`).join('')}
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Cost rows
+  const costRows = [
+    ...costs.onetime.filter(c=>c.val).map(c=>`<tr><td style="padding:5px 12px;border-bottom:1px solid #eee;font-size:11px">${esc(c.label||'—')} <span style="color:#aaa;font-size:9px">kertaluont.</span></td><td style="text-align:right;padding:5px 12px;border-bottom:1px solid #eee;font-family:monospace;font-size:11px;color:#c0392b">−${fmt(c.val)}</td></tr>`),
+    ...costs.recurring.filter(c=>c.val).map(c=>`<tr><td style="padding:5px 12px;border-bottom:1px solid #eee;font-size:11px">${esc(c.label||'—')} <span style="color:#aaa;font-size:9px">toistuva</span></td><td style="text-align:right;padding:5px 12px;border-bottom:1px solid #eee;font-family:monospace;font-size:11px;color:#c0392b">−${fmt(c.freq==='yr'?c.val/12:c.val)}/kk</td></tr>`),
+  ].join('');
+
+  // Yearly table
+  const yrs = Math.max(5, months>0 ? Math.ceil(months/12)+3 : 4);
+  const yearRows = Array.from({length:yrs},(_,i)=>i+1).map(yr=>{
+    let benefitYr=0;
+    for(let mo=(yr-1)*12;mo<yr*12;mo++) if(mo>=months) benefitYr+=totalBenefit/12;
+    const costYr = recurringYr + (yr===1?capex:0);
+    const netYr = benefitYr - costYr;
+    return `<tr style="background:${yr%2?'#fff':'#fafafa'}">
+      <td style="padding:5px 12px;font-size:11px">Vuosi ${yr}</td>
+      <td style="text-align:right;padding:5px 12px;font-family:monospace;font-size:11px;color:#1a6b3a">+${fmt(Math.round(benefitYr))}</td>
+      <td style="text-align:right;padding:5px 12px;font-family:monospace;font-size:11px;color:#c0392b">−${fmt(Math.round(costYr))}</td>
+      <td style="text-align:right;padding:5px 12px;font-family:monospace;font-size:11px;font-weight:700;color:${netYr>=0?'#1a6b3a':'#c0392b'}">${netYr>=0?'+':''}${fmt(Math.round(netYr))}</td>
+    </tr>`;
+  }).join('');
+
+  const beText = beM===null ? 'Ei saavuteta' : beM===0 ? 'Välitön' : Math.round(beM)+' kk';
+  const beColor = beM===null ? '#c0392b' : beM<=12 ? '#1a6b3a' : beM<=24 ? '#b8860b' : '#c0392b';
+
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>Datatuotteen arvolaskelma</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; color: #1a1a1a; background: #fff; padding: 32px 40px; max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .subtitle { font-size: 12px; color: #888; margin-bottom: 28px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+  .section { margin-bottom: 28px; }
+  h2 { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #888; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1.5px solid #eee; }
+  .kpi-row { display: flex; gap: 16px; margin-bottom: 28px; }
+  .kpi { flex: 1; border: 1.5px solid #eee; border-radius: 8px; padding: 12px 14px; }
+  .kpi-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #888; margin-bottom: 4px; }
+  .kpi-val { font-size: 22px; font-weight: 700; font-family: monospace; }
+  .pos { color: #1a6b3a; } .neg { color: #c0392b; } .neu { color: #1a4a7a; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f5f5f5; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; text-align: left; }
+  th:last-child, td:last-child { text-align: right; }
+  @media print { body { padding: 0; } .no-print { display: none; } @page { margin: 12mm; } }
+</style>
+</head><body>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px">
+  <div>
+    <h1>Datatuotteen arvolaskelma</h1>
+    <div class="subtitle">Tulostettu ${new Date().toLocaleDateString('fi-FI')}</div>
+  </div>
+  <button class="no-print" onclick="window.print()" style="background:#1a6b3a;color:#fff;border:none;padding:8px 18px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer">⬇ Tallenna PDF</button>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="kpi-label">Vuosihyöty</div><div class="kpi-val pos">${totalBenefit>=0?'+':''}${fmt(totalBenefit)}</div></div>
+  <div class="kpi"><div class="kpi-label">🔨 Investointi</div><div class="kpi-val neg">${capex>0?fmt(capex):'€0'}</div></div>
+  <div class="kpi"><div class="kpi-label">🔁 Toistuvat / v</div><div class="kpi-val neg">${recurringYr>0?fmt(recurringYr):'€0'}</div></div>
+  <div class="kpi"><div class="kpi-label">Nettohyöty</div><div class="kpi-val ${netRoi>=0?'pos':'neg'}">${fmt(netRoi)}</div></div>
+  <div class="kpi"><div class="kpi-label">Break-even</div><div class="kpi-val" style="color:${beColor}">${beText}</div></div>
+</div>
+
+<div class="grid">
+  <div class="section">
+    <h2>Hyödyt</h2>
+    <table><tbody>${benefitRows}</tbody>
+    <tfoot><tr style="background:#e8f4ee">
+      <td style="padding:7px 12px;font-weight:700">✦ Yhteensä</td>
+      <td style="text-align:right;padding:7px 12px;font-family:monospace;font-weight:700;color:${totalBenefit>=0?'#1a6b3a':'#c0392b'}">${totalBenefit>=0?'+':''}${fmt(totalBenefit)}/v</td>
+    </tr></tfoot></table>
+  </div>
+  <div class="section">
+    <h2>Investoinnin kustannukset</h2>
+    <table><tbody>${costRows||'<tr><td style="padding:8px 12px;color:#aaa;font-size:11px">Ei kustannuksia</td></tr>'}</tbody>
+    ${capex||recurringYr?`<tfoot><tr style="background:#fdf0ee">
+      <td style="padding:7px 12px;font-weight:700;font-size:11px">🔨 Kertaluont.</td>
+      <td style="text-align:right;padding:7px 12px;font-family:monospace;font-weight:700;color:#c0392b">${fmt(capex)}</td>
+    </tr><tr style="background:#fdf0ee">
+      <td style="padding:7px 12px;font-weight:700;font-size:11px">🔁 Toistuvat / v</td>
+      <td style="text-align:right;padding:7px 12px;font-family:monospace;font-weight:700;color:#c0392b">${fmt(recurringYr)}/v</td>
+    </tr></tfoot>`:''}
+    </table>
+    ${months>0?`<div style="margin-top:10px;font-size:11px;color:#888">⏳ Käyttöönotto: ${months} kk</div>`:''}
+  </div>
+</div>
+
+<div class="section">
+  <h2>Nettohyöty vuosittain</h2>
+  <table>
+    <thead><tr><th>Vuosi</th><th>Hyöty</th><th>Kulut</th><th>Netto</th></tr></thead>
+    <tbody>${yearRows}</tbody>
+  </table>
+</div>
+</body></html>`);
+  w.document.close();
+}
+
+// Init
+renderBenefits();
+renderCosts('onetime');
+renderCosts('recurring');
+calc();
+openCatalog();
+</script>
+</body>
+</html>
